@@ -1,7 +1,45 @@
 {
   "_note": "이 파일은 갤러리 서버(Apps Script)가 승인·비공개·삭제 때마다 자동으로 고쳐 써요. 손으로 고치지 마세요. 서버가 읽어 간 판과 겹치면 서버가 다시 시도하지만, 손으로 고친 내용이 사라질 수 있어요.",
   "v": 1,
-  "updated": "",
+  "updated": "2026-12-05T07:25:50+09:00",
   "rulesVersion": 2,
-  "apps": []
+  "apps": [
+    {
+      "id": "g-20261205-001",
+      "title": "시험용 숫자세기",
+      "desc": "시험용",
+      "how": "숫자를 눌러요",
+      "author": "엄지현",
+      "authorShown": true,
+      "subjects": [
+        "study",
+        "math"
+      ],
+      "grades": [
+        "전학년"
+      ],
+      "level": [
+        "기본교육과정"
+      ],
+      "tags": [],
+      "file": "apps/g-20261205-001/app.html.txt",
+      "thumb": "",
+      "bytes": 699,
+      "sha256": "a128d90aa12fa45797905542e37920c85706f320203d2836d74984054c39c1a5",
+      "version": 1,
+      "created": "2026-12-05",
+      "updated": "2026-12-05",
+      "status": "published",
+      "sources": "",
+      "checks": {
+        "warn": [],
+        "block": []
+      },
+      "approvedBy": "관리자",
+      "rules": {
+        "version": 2,
+        "hash": "d5b82fa3c86171ca0b9c85207a54f7d5a0cc21c54a10b7922516c91e35c53fcf"
+      }
+    }
+  ]
 }
