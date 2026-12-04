@@ -1,0 +1,19 @@
+# 이 저장소에는 공개해도 되는 것만 올려요. 아래는 실수로 올라가지 않게 막아 둔 것들이에요.
+.env
+.env.*
+*.key
+*.pem
+*token*
+*secret*
+*.zip
+*.exe
+*.apk
+# 직접 열리는 형태(.html/.js)는 apps/ 에 두지 않아요(서버는 항상 .html.txt 로만 올려요).
+apps/**/*.html
+apps/**/*.htm
+apps/**/*.js
+apps/**/*.svg
+# 편집기·운영체제 찌꺼기
+.DS_Store
+Thumbs.db
+*.swp
