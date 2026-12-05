@@ -11,9 +11,10 @@
 | 이름 | 설명 | 누가 고치나요 |
 |---|---|---|
 | `index.json` | 갤러리 목록(카드 정보). 서버가 승인·비공개·삭제 때 자동으로 고쳐요 | 갤러리 서버(Apps Script) |
-| `links.json` · `link-thumbs/` | 「바깥 프로그램」 카드 목록과 그림. 바깥 GitHub Pages 주소(viceom81.github.io)로 열리는 카드예요. **서버(Apps Script)는 읽지도 쓰지도 않아요** — 손으로 고쳐도 돼요 | 엄지현 선생님·관리자(손으로) |
+| `links.json` · `link-thumbs/` | 「바깥 프로그램」 카드 목록과 그림. 바깥 GitHub Pages 주소(viceom81.github.io)로 열리는 카드예요. 서버(Apps Script)는 관리자가 상황판 「프로그램 고치기」에서 카드를 고치거나 숨기거나 지울 때만 써요 — 손으로 고쳐도 돼요(숨김은 `status: "hidden"`) | 엄지현 선생님·관리자(손으로) |
 | `rules.json` | 「올리기 전 주의사항」과 자동 점검 규칙(공개용 사본). 정본은 서버 시트 「주의사항판」 | 갤러리 서버(관리자가 상황판에서 고치면 저장) |
 | `apps/<id>/app.html.txt` | 승인된 프로그램 파일(글자 파일처럼 저장) | 갤러리 서버 |
+| `apps/<id>/history/날짜-시간-v버전.html.txt` | 관리자가 코드를 고치거나 되돌릴 때 남기는 이전 버전 백업(최근 30개) | 갤러리 서버(Apps Script) |
 | `apps/<id>/thumb.jpg`(또는 .png·.webp) | 직접 올린 대표 그림(기본 그림을 골랐으면 파일 없이 index.json 에 `preset:키` 만 적혀요) | 갤러리 서버 |
 | `.nojekyll` | Pages 가 파일을 가공하지 않게 하는 빈 파일 | 손대지 마세요 |
 | `.gitignore` | 실수로 올라가면 안 되는 파일 막기 | 손대지 마세요 |
