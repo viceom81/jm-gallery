@@ -1,0 +1,308 @@
+{
+  "_note": "바깥 GitHub Pages 주소로 열리는 「바깥 프로그램」 카드 목록이에요. 갤러리 서버(Apps Script)는 이 파일을 읽지도 쓰지도 않아요(index.json 과 따로). 상황판 에이랩이 index.json 과 합쳐서 보여 줘요. url 은 https://viceom81.github.io/ 로 시작하는 것만 보여요. 새 카드는 한 줄 더하고, 그림은 link-thumbs/ 에 넣으세요(.jpg/.png/.webp).",
+  "v": 1,
+  "updated": "2026-12-05T20:16:05+09:00",
+  "links": [
+    {
+      "id": "l-math-playground",
+      "title": "수학 놀이터",
+      "desc": "수 세기·계산·패턴 같은 수학 활동을 놀이로 해 보는 모음이에요.",
+      "author": "지구별 선생님",
+      "subject": "math",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/math-playground.jpg",
+      "url": "https://viceom81.github.io/math-playground/",
+      "tags": [
+        "수",
+        "놀이"
+      ]
+    },
+    {
+      "id": "l-animal-sound",
+      "title": "동물 소리 퀴즈",
+      "desc": "동물 소리를 듣고 어떤 동물인지 맞혀요. 듣고 고르기 연습에 써요.",
+      "author": "지구별 선생님",
+      "subject": "science",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/animal-sound.jpg",
+      "url": "https://viceom81.github.io/animal-sound-special-education-/",
+      "tags": [
+        "동물",
+        "소리",
+        "듣기"
+      ]
+    },
+    {
+      "id": "l-safe-move",
+      "title": "학교에서 안전하게 이동해요",
+      "desc": "소리를 듣고 안전하게 걷는 쪽(오른쪽)을 찾아요. 교내 안전 이동 수업에 써요.",
+      "author": "지구별 선생님",
+      "subject": "daily_living",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/safe-move.jpg",
+      "url": "https://viceom81.github.io/safe-move/",
+      "tags": [
+        "안전",
+        "이동"
+      ]
+    },
+    {
+      "id": "l-handbell",
+      "title": "스마트 핸드벨 교실",
+      "desc": "핸드벨 역할을 나눠 함께 합주해요. 음악 시간 합주 활동에 써요.",
+      "author": "지구별 선생님",
+      "subject": "music",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/handbell.jpg",
+      "url": "https://viceom81.github.io/handbell/",
+      "tags": [
+        "핸드벨",
+        "합주"
+      ]
+    },
+    {
+      "id": "l-ddingdong-snack",
+      "title": "띵동! 내 주문 카드",
+      "desc": "간식 주문 카드를 만들고 개수를 세어 봐요. 간식 세기·주문 수업에 써요.",
+      "author": "지구별 선생님",
+      "subject": "math",
+      "grade": "초5~6",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/ddingdong-snack.jpg",
+      "url": "https://viceom81.github.io/ddingdong-snack/",
+      "tags": [
+        "간식",
+        "세기",
+        "주문"
+      ]
+    },
+    {
+      "id": "l-recycling",
+      "title": "분리배출 교실",
+      "desc": "쓰레기를 알맞은 분리배출 통에 버려 봐요. 분리배출 교육에 써요.",
+      "author": "지구별 선생님",
+      "subject": "daily_living",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/recycling.jpg",
+      "url": "https://viceom81.github.io/recycling/",
+      "tags": [
+        "분리배출",
+        "환경"
+      ]
+    },
+    {
+      "id": "l-weekend-empathy",
+      "title": "주말 이야기 공감판",
+      "desc": "주말에 한 일을 사진으로 나누고 서로 공감해요. 월요일 주말 이야기 시간에 써요.",
+      "author": "지구별 선생님",
+      "subject": "korean",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/weekend-empathy-board.jpg",
+      "url": "https://viceom81.github.io/weekend-empathy-board/",
+      "tags": [
+        "주말",
+        "공감",
+        "말하기"
+      ]
+    },
+    {
+      "id": "l-food-please",
+      "title": "음식 주세요",
+      "desc": "음식을 만들고, 듣고, 맞히며 \"주세요\" 말하기를 연습해요.",
+      "author": "지구별 선생님",
+      "subject": "korean",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/food-please-app.jpg",
+      "url": "https://viceom81.github.io/food-please-app/",
+      "tags": [
+        "요구하기",
+        "말하기"
+      ]
+    },
+    {
+      "id": "l-emotion-angry",
+      "title": "감정 탐험대 · 화난 친구",
+      "desc": "화가 난 친구의 마음을 장소별로 찾아보며 감정을 배워요.",
+      "author": "지구별 선생님",
+      "subject": "study",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/angry.jpg",
+      "url": "https://viceom81.github.io/class-of-hug_second-project-U-_Angry/",
+      "tags": [
+        "감정",
+        "사회정서"
+      ]
+    },
+    {
+      "id": "l-emotion-surprise",
+      "title": "감정 탐험대 · 놀란 친구",
+      "desc": "놀란 친구의 마음을 장소별로 찾아보며 감정을 배워요.",
+      "author": "지구별 선생님",
+      "subject": "study",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/surprise.jpg",
+      "url": "https://viceom81.github.io/surprise-class_Hug-project/",
+      "tags": [
+        "감정",
+        "사회정서"
+      ]
+    },
+    {
+      "id": "l-shape-face",
+      "title": "모양·친구 얼굴 찾기",
+      "desc": "모양과 얼굴을 보고 같은 것을 찾는 게임이에요.",
+      "author": "지구별 선생님",
+      "subject": "math",
+      "grade": "초1~2",
+      "level": "기본교육과정",
+      "thumb": "",
+      "url": "https://viceom81.github.io/Mproject26_1/",
+      "tags": [
+        "모양",
+        "찾기"
+      ]
+    },
+    {
+      "id": "l-flower-piano",
+      "title": "손끝 꽃밭 피아노",
+      "desc": "카메라로 손가락을 보여 주면 소리가 나고 꽃이 피어요. 음악·손가락 움직임 활동에 써요.",
+      "author": "지구별 선생님",
+      "subject": "music",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/flower-piano.jpg",
+      "url": "https://viceom81.github.io/map-self-coding-programs/flower-piano/",
+      "tags": [
+        "피아노",
+        "손가락"
+      ]
+    },
+    {
+      "id": "l-follow-me",
+      "title": "날 따라해봐요",
+      "desc": "그림 속 자세를 보고 똑같이 몸으로 따라 해요. 따라 하기 활동에 써요.",
+      "author": "지구별 선생님",
+      "subject": "pe",
+      "grade": "전학년",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/follow-me.jpg",
+      "url": "https://viceom81.github.io/map-self-coding-programs/follow-me/",
+      "tags": [
+        "따라하기",
+        "몸"
+      ]
+    },
+    {
+      "id": "l-choose-favorite",
+      "title": "내가 좋아하는 것 고르기",
+      "desc": "좋아하는 과일 등을 눌러 골라요. 선택하기·좋아하는 것 말하기 수업에 써요.",
+      "author": "지구별 선생님",
+      "subject": "korean",
+      "grade": "초3~4",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/choose-favorite.jpg",
+      "url": "https://viceom81.github.io/map-self-coding-programs/grade4-A1-choose-favorite.html",
+      "tags": [
+        "선택",
+        "좋아하는 것"
+      ]
+    },
+    {
+      "id": "l-mood-emoji",
+      "title": "마음 이모티콘 교실",
+      "desc": "이모티콘으로 내 기분을 고르고 말해요. 감정 표현 수업에 써요.",
+      "author": "지구별 선생님",
+      "subject": "study",
+      "grade": "초3~4",
+      "level": "기본교육과정",
+      "thumb": "",
+      "url": "https://viceom81.github.io/map-self-coding-programs/grade4-A2-mood-emoji-class.html",
+      "tags": [
+        "감정",
+        "기분"
+      ]
+    },
+    {
+      "id": "l-request-items",
+      "title": "필요한 물건을 요구해요",
+      "desc": "불편한 상황 그림을 보고 필요한 물건을 요구해 봐요.",
+      "author": "지구별 선생님",
+      "subject": "korean",
+      "grade": "초3~4",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/request-items.jpg",
+      "url": "https://viceom81.github.io/map-self-coding-programs/grade4-A3-request-items.html",
+      "tags": [
+        "요구하기"
+      ]
+    },
+    {
+      "id": "l-help-me",
+      "title": "선생님, 도와주세요!",
+      "desc": "어려운 상황 그림을 보고 선생님께 도움을 요청해 봐요.",
+      "author": "지구별 선생님",
+      "subject": "daily_living",
+      "grade": "초3~4",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/help-me-teacher.jpg",
+      "url": "https://viceom81.github.io/map-self-coding-programs/grade4-A4-help-me-teacher.html",
+      "tags": [
+        "도움 요청"
+      ]
+    },
+    {
+      "id": "l-snack-order",
+      "title": "간식가게 주문하기",
+      "desc": "손님이 되어 간식을 골라 주문해요. 키오스크 주문 연습에 써요.",
+      "author": "지구별 선생님",
+      "subject": "practical_arts",
+      "grade": "초5~6",
+      "level": "기본교육과정",
+      "thumb": "",
+      "url": "https://viceom81.github.io/snack-kiosk/order.html",
+      "tags": [
+        "주문",
+        "키오스크"
+      ]
+    },
+    {
+      "id": "l-snack-receive",
+      "title": "간식가게 주문 받기",
+      "desc": "가게 직원이 되어 들어온 주문을 받아요. 주문 받기 연습에 써요(주문하기와 짝).",
+      "author": "지구별 선생님",
+      "subject": "practical_arts",
+      "grade": "초5~6",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/snack-receive.jpg",
+      "url": "https://viceom81.github.io/snack-kiosk/receive.html",
+      "tags": [
+        "주문 받기",
+        "키오스크"
+      ]
+    },
+    {
+      "id": "l-what-is-this",
+      "title": "이건 뭐예요?",
+      "desc": "그림을 보고 \"이건 뭐예요?\" 묻고 답해요. 낱말 묻고 답하기 수업에 써요.",
+      "author": "지구별 선생님",
+      "subject": "korean",
+      "grade": "초1~2",
+      "level": "기본교육과정",
+      "thumb": "link-thumbs/what-is-this.jpg",
+      "url": "https://viceom81.github.io/-P-ON1-/",
+      "tags": [
+        "낱말",
+        "묻고 답하기"
+      ]
+    }
+  ]
+}
