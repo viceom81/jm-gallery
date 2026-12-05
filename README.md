@@ -60,6 +60,21 @@
 - `author`: 이름 표시를 끈 프로그램은 빈 글자예요(이름이 저장소에 아예 들어가지 않아요).
 - 파일을 받은 뒤 `sha256` 이 다르면 실행하지 않는 것을 권장해요(깨졌거나 바뀐 파일).
 
+## 사용법 영상 (선택 칸 `videoUrl` · `videoTitle` · `videoThumb`)
+
+`index.json` 의 작품 칸과 `links.json` 의 바깥 카드 칸 **둘 다** 아래 선택 칸을 가질 수 있어요. 값이 없으면 상황판 에이랩 상세 카드에 영상 박스가 안 보여요.
+
+| 칸 | 뜻 | 규칙 |
+|---|---|---|
+| `videoUrl` | 사용법 영상 주소 | `https://` 만. 호스트는 `drive.google.com` · `youtube.com` · `www.youtube.com` · `youtu.be` · `viceom81.github.io` 만(그 밖은 상황판이 무시해요). 300자 이하, 공백·따옴표·꺾쇠 없음. 구글 드라이브는 `https://drive.google.com/file/d/<id>/view?usp=sharing` 모양 |
+| `videoTitle` | 박스 아래 한 줄 제목 | 40자 이하. 없으면 「사용법 영상」 |
+| `videoThumb` | 박스 그림(선택) | 위 호스트 + `i.ytimg.com` · `img.youtube.com` 의 `https://` 그림 주소. 없으면 드라이브 썸네일(`…/thumbnail?id=<id>&sz=w800`) → 카드 대표 그림 순서로 보여요 |
+
+- **드라이브 파일의 공유를 「링크가 있는 모든 사용자」로 바꿔야** 박스에서 재생돼요(박스는 `/file/d/<id>/preview` 를 박스 자리에서 재생하고, 안 열리면 새 창으로 열어요).
+- 값이 없으면 칸 자체를 두지 마세요(`""` 로 두지 않아요). 지울 때는 세 칸을 모두 지워요.
+- 넣는 방법 ① 상황판 에이랩 → 관리자 모드 → 카드 [✏️ 수정] → 「사용법 영상 링크」 칸(서버가 저장·수정기록 시트에 남겨요). ② 한 줄로: `weather` 폴더(meal-tray 저장소)에서 `node tools/set-video-link.mjs <앱id 또는 링크id> <영상 주소> [제목] [--thumb 그림주소]` — 이 폴더의 `index.json`/`links.json` 만 고치고 **커밋하지 않아요**(`git diff` 로 보고 직접 커밋·push). 지우기 `--clear`, 점검 `--check`.
+- `index.json` 은 서버가 자동으로 고쳐 쓰는 파일이에요. 손(②)으로 고칠 때는 `git pull` 한 직후에 하고 바로 push 하세요.
+
 ## 하지 말아야 할 것
 
 - 손으로 `index.json` 이나 `apps/` 를 고치지 마세요(서버와 겹쳐요). 급하면 먼저 선생님이 서버(Apps Script) 관리 화면에서 비공개·삭제를 쓰세요.
