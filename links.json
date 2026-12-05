@@ -62,7 +62,8 @@
       "tags": [
         "핸드벨",
         "합주"
-      ]
+      ],
+      "openMode": "window"
     },
     {
       "id": "l-ddingdong-snack",
@@ -78,7 +79,8 @@
         "간식",
         "세기",
         "주문"
-      ]
+      ],
+      "openMode": "window"
     },
     {
       "id": "l-recycling",
@@ -199,7 +201,8 @@
       "tags": [
         "따라하기",
         "몸"
-      ]
+      ],
+      "openMode": "window"
     },
     {
       "id": "l-choose-favorite",
@@ -272,7 +275,8 @@
       "tags": [
         "주문",
         "키오스크"
-      ]
+      ],
+      "openMode": "window"
     },
     {
       "id": "l-snack-receive",
@@ -287,7 +291,8 @@
       "tags": [
         "주문 받기",
         "키오스크"
-      ]
+      ],
+      "openMode": "window"
     },
     {
       "id": "l-what-is-this",
