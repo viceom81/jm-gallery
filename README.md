@@ -75,6 +75,18 @@
 - 넣는 방법 ① 상황판 에이랩 → 관리자 모드 → 카드 [✏️ 수정] → 「사용법 영상 링크」 칸(서버가 저장·수정기록 시트에 남겨요). ② 한 줄로: `weather` 폴더(meal-tray 저장소)에서 `node tools/set-video-link.mjs <앱id 또는 링크id> <영상 주소> [제목] [--thumb 그림주소]` — 이 폴더의 `index.json`/`links.json` 만 고치고 **커밋하지 않아요**(`git diff` 로 보고 직접 커밋·push). 지우기 `--clear`, 점검 `--check`.
 - `index.json` 은 서버가 자동으로 고쳐 쓰는 파일이에요. 손(②)으로 고칠 때는 `git pull` 한 직후에 하고 바로 push 하세요.
 
+## 설명서 PDF (선택 칸 `manualUrl` · `manualTitle`)
+
+사용법 영상과 같은 방식으로 `index.json` 작품 칸·`links.json` 바깥 카드 칸 둘 다 가질 수 있어요. 값이 있으면 상세 카드의 영상 박스 옆(좁으면 아래)에 큰 「📄 설명서 PDF」 단추와 작은 「미리 보기」 링크가 생기고, 목록 카드에는 📄 표시가 붙어요.
+
+| 칸 | 뜻 | 규칙 |
+|---|---|---|
+| `manualUrl` | 설명서(PDF) 주소 | `https://` 만. 호스트는 `drive.google.com` · `docs.google.com` · `viceom81.github.io` · `raw.githubusercontent.com`(이 호스트는 `/viceom81/` 로 시작하는 경로만, `..` 없음). 그 밖은 상황판이 무시해요. 300자 이하, 공백·따옴표·꺾쇠 없음. 드라이브는 `https://drive.google.com/file/d/<id>/view?usp=sharing` 모양 → 단추는 `https://drive.google.com/uc?export=download&id=<id>` 를 새 창(noopener)으로 열어 내려받게 해요 |
+| `manualTitle` | 단추 아래 한 줄 이름 | 40자 이하(선택). 없으면 「내려받아 볼 수 있어요」 |
+
+- 드라이브 PDF 는 공유를 「링크가 있는 모든 사용자」로 바꿔야 내려받아져요. 값이 없으면 칸 자체를 두지 마세요(지울 때는 두 칸 모두 지워요).
+- 넣는 방법 ① 에이랩 관리자 모드 → [✏️ 수정] → 「설명서(PDF) 링크」·「설명서 이름」 칸(올리기의 「더 적기」에도 있어요). ② 한 줄로: `node tools/set-video-link.mjs <id> --manual <PDF 주소> [--manual-title 제목]`(지우기 `--clear-manual`, 영상 칸은 그대로) — 로컬 파일만 고치고 커밋하지 않아요.
+
 ## 하지 말아야 할 것
 
 - 손으로 `index.json` 이나 `apps/` 를 고치지 마세요(서버와 겹쳐요). 급하면 먼저 선생님이 서버(Apps Script) 관리 화면에서 비공개·삭제를 쓰세요.
