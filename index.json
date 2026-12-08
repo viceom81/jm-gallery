@@ -1,8 +1,8 @@
 {
   "_note": "이 파일은 갤러리 서버(Apps Script)가 승인·비공개·삭제 때마다 자동으로 고쳐 써요. 손으로 고치지 마세요. 서버가 읽어 간 판과 겹치면 서버가 다시 시도하지만, 손으로 고친 내용이 사라질 수 있어요.",
   "v": 1,
-  "updated": "2026-12-05T07:25:50+09:00",
-  "rulesVersion": 2,
+  "updated": "2026-12-08T13:38:53+09:00",
+  "rulesVersion": 4,
   "apps": [
     {
       "id": "g-20261205-001",
@@ -39,6 +39,48 @@
       "rules": {
         "version": 2,
         "hash": "d5b82fa3c86171ca0b9c85207a54f7d5a0cc21c54a10b7922516c91e35c53fcf"
+      }
+    },
+    {
+      "id": "g-20261208-001",
+      "title": "시계 친구 - 바늘·전자시계 익히기",
+      "desc": "바늘 시계와 전자시계를 읽고 쓰고 맞춰요. 쉬움·보통·어려움",
+      "how": "",
+      "author": "지구별",
+      "authorShown": true,
+      "subjects": [
+        "study"
+      ],
+      "grades": [
+        "전학년"
+      ],
+      "level": [
+        "기본교육과정"
+      ],
+      "tags": [],
+      "type": "html",
+      "kind": "html",
+      "repo": "",
+      "url": "",
+      "file": "apps/g-20261208-001/app.html.txt",
+      "thumb": "",
+      "bytes": 49367,
+      "sha256": "e385e955b741e4e6445e6ffee8971a06d65b87f5212904a8de7886404eaabae3",
+      "version": 1,
+      "created": "2026-12-08",
+      "updated": "2026-12-08",
+      "status": "published",
+      "sources": "",
+      "checks": {
+        "warn": [],
+        "block": []
+      },
+      "school": "jeongmun",
+      "license": "school-free",
+      "approvedBy": "지구별 LAB 관리자",
+      "rules": {
+        "version": 4,
+        "hash": "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
       }
     }
   ]
