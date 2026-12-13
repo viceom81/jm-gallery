@@ -1,7 +1,7 @@
 {
   "_note": "이 파일은 갤러리 서버(Apps Script)가 승인·비공개·삭제 때마다 자동으로 고쳐 써요. 손으로 고치지 마세요. 서버가 읽어 간 판과 겹치면 서버가 다시 시도하지만, 손으로 고친 내용이 사라질 수 있어요.",
   "v": 1,
-  "updated": "2026-12-14T05:49:34+09:00",
+  "updated": "2026-12-14T08:18:10+09:00",
   "rulesVersion": 4,
   "apps": [
     {
@@ -120,6 +120,48 @@
       "school": "jeongmun",
       "license": "school-free",
       "approvedBy": "지구별 LAB 관리자",
+      "rules": {
+        "version": 4,
+        "hash": "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
+      }
+    },
+    {
+      "id": "g-20261214-001",
+      "title": "반짝마을 버튼 로봇",
+      "desc": "버튼을 눌러 로봇을 움직이는 5단원 3수준 코딩 연습",
+      "how": "",
+      "author": "지구별",
+      "authorShown": true,
+      "subjects": [
+        "study"
+      ],
+      "grades": [
+        "전학년"
+      ],
+      "level": [
+        "기본교육과정"
+      ],
+      "tags": [],
+      "type": "link",
+      "kind": "link",
+      "repo": "",
+      "url": "https://viceom81.github.io/sparkle-button-robot/",
+      "file": "",
+      "thumb": "",
+      "bytes": 0,
+      "sha256": "",
+      "version": 1,
+      "created": "2026-12-14",
+      "updated": "2026-12-14",
+      "status": "published",
+      "sources": "",
+      "checks": {
+        "warn": [],
+        "block": []
+      },
+      "school": "jeongmun",
+      "license": "school-free",
+      "approvedBy": "자동(바로 전시 · 사후 검토)",
       "rules": {
         "version": 4,
         "hash": "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
