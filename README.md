@@ -16,6 +16,7 @@
 | `apps/<id>/app.html.txt` | 승인된 프로그램 파일(글자 파일처럼 저장) | 갤러리 서버 |
 | `apps/<id>/history/날짜-시간-v버전.html.txt` | 관리자가 코드를 고치거나 되돌릴 때 남기는 이전 버전 백업(최근 30개) | 갤러리 서버(Apps Script) |
 | `apps/<id>/thumb.jpg`(또는 .png·.webp) | 직접 올린 대표 그림(기본 그림을 골랐으면 파일 없이 index.json 에 `preset:키` 만 적혀요) | 갤러리 서버 |
+| `archive/<이름>/` | 곧 없어질 예정인 **주인이 만든 프로그램 저장소**를 통째로 복사해 둔 곳. `https://viceom81.github.io/jm-gallery/archive/<이름>/` 로 바로 열려요. 원래 GitHub 주소는 `archive/README.md` 표와 각 폴더의 `보관정보.md` 에 남겨요 | 주인·Claude Code(손으로, PR) |
 | `.nojekyll` | Pages 가 파일을 가공하지 않게 하는 빈 파일 | 손대지 마세요 |
 | `.gitignore` | 실수로 올라가면 안 되는 파일 막기 | 손대지 마세요 |
 
@@ -28,7 +29,7 @@
 3. 실행할 때 맨 앞에 **CSP** 를 붙여요: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; frame-src 'none'` → 바깥으로 보내기·바깥 불러오기가 브라우저에서 막혀요.
 4. 올리기 때 서버가 같은 규칙으로 **자동 점검**을 다시 하고(바깥 스크립트·바깥 전송·eval·iframe 등은 접수 불가), 관리자가 **미리보기를 보고 승인**해야만 이 저장소에 들어와요.
 5. 문제가 생기면 관리자가 **비공개**(`index.json` 의 `status: "hidden"`)나 **삭제**를 해요. 삭제해도 git 기록에는 남아요. 개인정보가 올라간 경우에는 저장소를 새로 만드는 방법을 써요(선생님과 의논).
-6. 이 저장소에는 **`.html` / `.js` 파일을 직접 두지 않아요.** `.gitignore` 가 `apps/**/*.html`, `apps/**/*.js`, `apps/**/*.svg` 를 막아 두었어요(손으로 올릴 때 실수 방지).
+6. 이 저장소에는 **`.html` / `.js` 파일을 직접 두지 않아요.** `.gitignore` 가 `apps/**/*.html`, `apps/**/*.js`, `apps/**/*.svg` 를 막아 두었어요(손으로 올릴 때 실수 방지). 단, `archive/` 는 예외예요 — 주인이 직접 만든 프로그램을 원래 자리(`viceom81.github.io/<저장소>/`)와 똑같이 열리게 보관하는 곳이라 새 위험이 생기지 않아요. 다른 선생님 파일은 절대 넣지 않아요.
 
 > 확인할 것(처음 한 번): 승인된 파일 주소를 브라우저에서 직접 열어 **글자로만** 보이는지 확인해요(`SETUP_STEPS.md` 5단계).
 

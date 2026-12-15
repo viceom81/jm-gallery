@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1c2340">
+    <title>스마트 핸드벨 교실</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #1c2340;
+            --bg-soft: #2a3358;
+            --panel: #ffffff;
+            --panel-soft: #f4f6fb;
+            --ink: #2b3150;
+            --ink-soft: #6b7194;
+            --accent: #ffb703;       /* 무대 조명 노랑 */
+            --blue: #4a90e2;
+            --red: #e74c3c;
+            --green: #2ecc71;
+            --orange: #e67e22;
+            --purple: #9b59b6;
+            --radius: 20px;
+            /* 반응형 타이포 (태블릿 ~ 100인치 전자칠판) */
+            --fs-title: clamp(1.4rem, 1.2vw + 1rem, 2.4rem);
+            --fs-h3: clamp(1.15rem, 0.9vw + 0.8rem, 1.9rem);
+            --fs-body: clamp(0.95rem, 0.6vw + 0.7rem, 1.35rem);
+            --fs-btn: clamp(1rem, 0.7vw + 0.7rem, 1.4rem);
+            --fs-bell: clamp(1.5rem, 2.2vw + 0.6rem, 3rem);
+            --bell-h: clamp(190px, 34dvh, 420px);
+        }
+        * { box-sizing: border-box; }
+
+        html, body { height: 100vh; height: 100dvh; width: 100vw; overflow: hidden; margin: 0; padding: 0;
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif; color: var(--ink);
+            background: radial-gradient(1200px 700px at 50% -10%, #37416e 0%, var(--bg-soft) 45%, var(--bg-deep) 100%);
+            -webkit-user-select: none; user-select: none; touch-action: none; }
+        input, select, button, textarea { -webkit-user-select: auto !important; user-select: auto !important; touch-action: manipulation; font-family: inherit; }
+        .hidden { display: none !important; }
+        .font-display { font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; letter-spacing: 0.01em; }
+
+        /* ───────── 입장 화면 ───────── */
+        #entry-screen { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+        .entry-box { background: var(--panel); padding: clamp(22px, 3vw, 44px); border-radius: 24px; box-shadow: 0 24px 60px rgba(10,14,35,0.45); text-align: center; max-width: 560px; width: 100%; }
+        .entry-title { font-size: clamp(2.2rem, 3vw + 1rem, 3.6rem); margin: 0 0 6px 0; color: var(--ink); }
+        .entry-sub { font-size: var(--fs-body); color: var(--ink-soft); margin: 0 0 26px 0; font-weight: 600; }
+        .btn-large { padding: clamp(14px, 1.6vw, 22px); font-size: clamp(1.15rem, 1vw + 0.8rem, 1.7rem); font-weight: 800; border-radius: 16px; border: none; cursor: pointer; width: 100%; margin-bottom: 12px; color: white; transition: transform 0.1s, box-shadow 0.1s; box-shadow: 0 6px 0 rgba(0,0,0,0.18); }
+        .btn-large:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+        .entry-input { width: 100%; padding: clamp(12px, 1.3vw, 18px); font-size: var(--fs-btn); margin-bottom: 12px; border-radius: 12px; border: 2.5px solid #d7dcec; background: var(--panel-soft); font-weight: 600; }
+        .entry-input:focus { outline: none; border-color: var(--blue); background: #fff; }
+        .admin-link { margin-top: 18px; background: none; border: none; color: rgba(255,255,255,0.55); font-size: 0.95rem; cursor: pointer; text-decoration: underline; }
+        .room-badge { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+
+        /* ───────── 메인 앱 ───────── */
+        #main-app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; max-width: 1900px; margin: 0 auto; padding: 1vh 1vw; position: relative; }
+
+        .header-area { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 12px; flex-shrink: 0; flex-wrap: wrap; }
+        h1.app-title { margin: 4px 0; font-size: var(--fs-title); color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.35); display:flex; align-items:center; gap:10px; }
+        #room-name-chip { font-size: clamp(0.85rem, 0.6vw + 0.6rem, 1.2rem); background: var(--accent); color: #4a3200; padding: 5px 16px; border-radius: 30px; font-weight: 800; font-family:'Pretendard'; }
+
+        .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .sound-toggle { display: flex; flex-wrap: wrap; justify-content: center; background: rgba(255,255,255,0.12); border-radius: 40px; padding: 5px; border: 2px solid rgba(255,255,255,0.25); }
+        .sound-toggle button { border: none; background: transparent; color: rgba(255,255,255,0.75); font-weight: 800; font-size: clamp(0.9rem, 0.6vw + 0.6rem, 1.25rem); padding: clamp(7px, 0.7vw, 12px) clamp(12px, 1.2vw, 24px); border-radius: 30px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+        .sound-toggle button.on { background: var(--accent); color: #4a3200; box-shadow: 0 3px 8px rgba(0,0,0,0.25); }
+
+        .volume-container { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12); padding: clamp(6px, 0.7vw, 12px) clamp(12px, 1.4vw, 24px); border-radius: 50px; border: 2px solid rgba(255,255,255,0.25); }
+        .volume-label { font-weight: 800; font-size: clamp(0.9rem, 0.6vw + 0.6rem, 1.2rem); color: #fff; white-space: nowrap; }
+        #volume-slider { width: clamp(110px, 14vw, 260px); height: 14px; cursor: pointer; accent-color: var(--accent); }
+        #volume-value { font-weight: 800; font-size: clamp(1rem, 0.7vw + 0.6rem, 1.4rem); color: var(--accent); min-width: 62px; text-align: center; }
+
+        /* 탭 */
+        .tabs { display: flex; gap: clamp(6px, 0.6vw, 12px); justify-content: center; flex-wrap: wrap; margin: 6px 0; flex-shrink: 0; }
+        .tab-btn { padding: clamp(8px, 0.8vw, 14px) clamp(14px, 1.4vw, 26px); font-size: var(--fs-btn); font-weight: 800; border: none; background: rgba(255,255,255,0.14); color: #fff; border-radius: 30px; cursor: pointer; transition: 0.15s; }
+        .tab-btn.active { background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+
+        /* 중앙 패널 */
+        .control-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--panel); padding: clamp(10px, 1.2vw, 24px) clamp(14px, 1.8vw, 34px); border-radius: var(--radius); box-shadow: 0 12px 34px rgba(10,14,35,0.35); width: 100%; text-align: center; margin-bottom: 1vh; min-height: 0; }
+        .panel-head { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #eef0f7; padding-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+        .panel-head h3 { margin: 0; font-size: var(--fs-h3); }
+        .action-btn { padding: clamp(9px, 0.9vw, 14px) clamp(14px, 1.4vw, 24px); margin: 4px; font-size: var(--fs-btn); background-color: #4CAF50; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,0.14); transition: transform 0.08s, box-shadow 0.08s; }
+        .action-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.14); }
+        .score-text { font-size: clamp(1.1rem, 0.9vw + 0.7rem, 1.7rem); font-weight: 800; margin-top: 5px; min-height: 32px; }
+
+        .profile-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 14vw, 210px), 1fr)); gap: 14px; width: 100%; margin-top: 12px; overflow-y: auto; }
+        .profile-card { background: var(--panel-soft); padding: 14px; border-radius: 16px; border: 3px solid #e5e9f4; display: flex; flex-direction: column; align-items: center; }
+        .profile-card h4 { margin: 4px 0; font-size: var(--fs-body); }
+        .preview-img { width: clamp(64px, 5vw, 92px); height: clamp(64px, 5vw, 92px); border-radius: 50%; object-fit: cover; border: 4px solid #ddd; margin: 5px auto; display: block; background:#eee; }
+
+        .sheet-display { flex: 1; min-height:0; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-content: flex-start; margin-top: 10px; padding: clamp(10px, 1.4vw, 24px); background: var(--panel-soft); border-radius: 16px; width: 100%; }
+        .note-badge { display: inline-block; width: clamp(46px, 3.6vw, 66px); height: clamp(46px, 3.6vw, 66px); line-height: clamp(46px, 3.6vw, 66px); text-align: center; border-radius: 50%; font-weight: 800; font-size: clamp(1rem, 1.2vw + 0.4rem, 1.5rem); box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: all 0.2s ease-out; }
+        .together-large-note { width: clamp(66px, 5.2vw, 96px) !important; height: clamp(66px, 5.2vw, 96px) !important; line-height: clamp(66px, 5.2vw, 96px) !important; font-size: clamp(1.4rem, 1.8vw + 0.5rem, 2.2rem) !important; margin: 8px !important; border-width: 5px !important; }
+        .practice-active-note { border: 5px solid #333; transform: scale(1.15); z-index: 10; position: relative; }
+        .measure-divider { width: 4px; height: clamp(40px, 3vw, 54px); background-color: #b9bfd4; border-radius: 2px; margin: 5px 8px; }
+        .note-col { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 4px; }
+        .note-empty { display: inline-block; width: clamp(46px, 3.6vw, 66px); height: clamp(46px, 3.6vw, 66px); border-radius: 50%; border: 4px dashed #b9bfd4; background: transparent; }
+        .together-large-note.note-empty { width: clamp(66px, 5.2vw, 96px); height: clamp(66px, 5.2vw, 96px); border-width: 5px; }
+
+        /* ───────── 건반 (시그니처: 무대 조명 글로우) ───────── */
+        .bell-area-container { flex: 0 0 var(--bell-h); width: 100%; padding-bottom: 1.2vh; }
+        .bell-container { display: flex; justify-content: center; gap: clamp(6px, 1.1vw, 22px); height: 100%; align-items: flex-end; }
+        .bell { height: 100%; flex: 1 1 0; max-width: clamp(90px, 11vw, 170px); border-radius: 70px 70px 16px 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-weight: 800; font-size: var(--fs-bell); padding-bottom: clamp(10px, 1.4vw, 22px); cursor: pointer; box-shadow: 0 14px 22px rgba(0,0,0,0.45), inset 0 -8px 0 rgba(0,0,0,0.12), inset 0 6px 10px rgba(255,255,255,0.28); border: 5px solid transparent; transition: transform 0.1s, filter 0.1s, box-shadow 0.15s; }
+        .bell:active, .bell.playing { transform: translateY(8px); filter: brightness(1.25); box-shadow: 0 4px 10px rgba(0,0,0,0.35), 0 0 42px 10px var(--glow, rgba(255,255,255,0.55)); }
+        .multi-bell-hidden { visibility: hidden !important; pointer-events: none !important; position: absolute; }
+        .error-shake { border-color: #ff5b4d !important; animation: shake 0.35s; }
+        @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-9px);} 75%{transform:translateX(9px);} }
+
+        .c4 { background: linear-gradient(180deg,#ff6b5e,#E74C3C); color: white; --glow: rgba(231,76,60,0.8); }
+        .d4 { background: linear-gradient(180deg,#ff9c4a,#E67E22); color: white; --glow: rgba(230,126,34,0.8); }
+        .e4 { background: linear-gradient(180deg,#ffdb4d,#F1C40F); color: #4a3200; --glow: rgba(241,196,15,0.85); }
+        .f4 { background: linear-gradient(180deg,#5be398,#2ECC71); color: white; --glow: rgba(46,204,113,0.8); }
+        .g4 { background: linear-gradient(180deg,#6cb1f5,#3498DB); color: white; --glow: rgba(52,152,219,0.85); }
+        .a4 { background: linear-gradient(180deg,#3f74a8,#1A5276); color: white; --glow: rgba(41,128,185,0.85); }
+        .b4 { background: linear-gradient(180deg,#b06fd0,#8E44AD); color: white; --glow: rgba(155,89,182,0.85); }
+        .c5 { background: linear-gradient(180deg,#ffffff,#e8e8ee); color: #444; border-color: #ccc; --glow: rgba(255,255,255,0.9); }
+
+        .note-with-avatar { display: flex; flex-direction: column; align-items: center; margin: 8px 10px; position: relative; transition: all 0.3s; }
+        .tiny-avatar { width: clamp(44px, 3.4vw, 60px); height: clamp(44px, 3.4vw, 60px); border-radius: 50%; object-fit: cover; border: 4px solid #ccc; margin-bottom: 5px; box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: all 0.3s; display:flex; align-items:center; justify-content:center; }
+        .active-tiny-avatar { border-color: #2ecc71 !important; transform: scale(1.25); box-shadow: 0 0 20px rgba(46, 204, 113, 0.7); animation: bounce 1s infinite; z-index: 11; }
+        @keyframes bounce { 0%,100% { transform: translateY(0) scale(1.2); } 50% { transform: translateY(-9px) scale(1.2); } }
+
+        /* 모달 */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(12,16,38,0.72); display: flex; justify-content: center; align-items: center; z-index: 5000; padding: 16px; }
+        .modal-box { background: white; padding: clamp(22px, 2.6vw, 42px); border-radius: 22px; text-align: center; max-width: 640px; width: 100%; box-shadow: 0 18px 50px rgba(0,0,0,0.45); max-height: 92dvh; overflow-y: auto; }
+        .setting-row { display: flex; gap: 14px; align-items: center; justify-content: center; margin-bottom: 16px; width: 100%; flex-wrap: wrap; }
+        .setting-label { font-weight: 800; color: #555; font-size: var(--fs-body); min-width: 96px; text-align: right; }
+        .setting-select { padding: 12px; font-size: var(--fs-btn); border-radius: 10px; border: 2px solid #ccc; flex: 1; max-width: 400px; font-weight:600; }
+
+        #student-blocker { position: fixed; inset: 0; background: rgba(28, 35, 64, 0.97); z-index: 4000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px; }
+
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        .pop-animation { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        #camera-modal video { width: 100%; max-width: 560px; border-radius: 18px; border: 4px solid #fff; background: black; transform: scaleX(-1); }
+
+        #hint-svg-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; display: none; }
+        @keyframes dash { to { stroke-dashoffset: -20; } }
+        .dash-anim { stroke-dasharray: 10, 10; animation: dash 0.5s linear infinite; }
+
+        /* ───────── 잠금(키오스크) PIN 패드 ───────── */
+        #lock-btn { position: fixed; top: 10px; right: 10px; z-index: 4500; background: rgba(255,255,255,0.16); border: 2px solid rgba(255,255,255,0.35); color: #fff; border-radius: 50%; width: clamp(44px, 4vw, 60px); height: clamp(44px, 4vw, 60px); font-size: clamp(1.2rem, 1.4vw, 1.7rem); cursor: pointer; }
+        #pin-modal .pin-dots { display:flex; gap:14px; justify-content:center; margin: 16px 0 22px 0; }
+        #pin-modal .pin-dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #b9bfd4; }
+        #pin-modal .pin-dot.fill { background: var(--ink); border-color: var(--ink); }
+        .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
+        .pin-key { padding: clamp(14px, 1.6vw, 20px); font-size: clamp(1.3rem, 1.4vw + 0.5rem, 1.9rem); font-weight: 800; border-radius: 14px; border: none; background: var(--panel-soft); color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 #d7dcec; }
+        .pin-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #d7dcec; }
+
+        /* 관리자 패널 */
+        .admin-room-row { display:flex; align-items:center; justify-content:space-between; gap:10px; background: var(--panel-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; flex-wrap: wrap; }
+        .admin-room-row .rname { font-weight: 800; font-size: var(--fs-body); }
+        .mini-btn { padding: 8px 14px; font-size: clamp(0.85rem, 0.6vw + 0.55rem, 1.1rem); border: none; border-radius: 9px; color: #fff; font-weight: 800; cursor: pointer; }
+
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+        /* ───────── 📱 핸드폰 대응 ───────── */
+        /* 전역 touch-action:none 때문에 폰에서 스크롤이 막히던 문제 해결 */
+        #entry-screen, .modal-box, .sheet-display, .profile-container, #multi-student-view, #admin-room-list { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+        @media (max-width: 760px) {
+            :root { --bell-h: clamp(200px, 42dvh, 340px); }
+            .header-area { padding: 2px 6px; gap: 6px; }
+            h1.app-title { font-size: 1.15rem; gap: 6px; }
+            #room-name-chip { font-size: 0.72rem; padding: 3px 10px; }
+            .volume-container { padding: 5px 10px; gap: 6px; }
+            #volume-slider { width: 90px; }
+            .sound-toggle button { padding: 6px 10px; font-size: 0.85rem; }
+            .sound-toggle .snd-lbl { display: none; } /* 좁은 화면: 그림만 표시 (길게 누르면 이름) */
+            /* 탭: 가로 스크롤 한 줄 */
+            .tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 2px 4px 6px 4px; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+            .tab-btn { white-space: nowrap; flex: 0 0 auto; padding: 8px 14px; font-size: 0.95rem; }
+            .control-panel { padding: 8px 10px; }
+            /* 건반: 4개씩 두 줄 */
+            .bell-container { flex-wrap: wrap; gap: 6px; align-content: flex-end; }
+            .bell { flex: 0 0 calc(25% - 6px); max-width: none; height: calc(50% - 4px); font-size: 1.5rem; padding-bottom: 8px; border-radius: 40px 40px 10px 10px; border-width: 3px; }
+            .entry-box { padding: 18px; }
+            .modal-box { padding: 18px; }
+            .setting-label { min-width: 0; text-align: center; width: 100%; }
+        }
+        /* 가로로 눕힌 폰 (높이가 낮은 화면): 한 줄 유지하되 건반을 낮게 */
+        @media (max-height: 480px) and (min-width: 761px) {
+            :root { --bell-h: clamp(140px, 40dvh, 220px); }
+            h1.app-title { font-size: 1.1rem; }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           2.0 디자인 — '만지는 악기 교구함'
+           따뜻한 크림색 교구실 + 원목 트레이 위에 악기별 모양의 건반
+           (음별 색: 도 빨강 ~ 시 보라, 높은도 흰색은 그대로 유지)
+           ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --cream: #F7F4EB; --cream-2: #EFECE1; --wood: #E2DEC9; --wood-d: #C7C2B0;
+            --char: #2C302E; --char-soft: #6B6F68; --coral: #FF8A5B; --coral-d: #D9622F;
+            --tray-1: #D9B88A; --tray-2: #B98A57; --felt: #F4ECDD;
+            --ink: var(--char); --ink-soft: var(--char-soft); --panel-soft: var(--cream);
+        }
+        html, body { background: var(--cream); background-image: radial-gradient(circle at 1px 1px, rgba(44,48,46,0.08) 1.2px, transparent 0); background-size: 24px 24px; color: var(--char); }
+
+        /* 입장 화면 */
+        .entry-box { border: 3px solid var(--wood); border-radius: 30px; box-shadow: 0 10px 0 var(--wood), 0 26px 50px rgba(110,85,45,0.14); }
+        #entry-selection::before { content: "🔔 🎹 🌈 🪵 ✨ 🎶"; display: block; font-size: clamp(1.4rem, 1.8vw, 2.2rem); letter-spacing: 0.25em; margin-bottom: 8px; }
+        .entry-title { color: var(--char); }
+        .btn-large { border-radius: 20px; min-height: 64px; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+        .admin-link { color: var(--char-soft); }
+        .entry-input { border-color: var(--wood); background: var(--cream); }
+
+        /* 상단 바 */
+        .header-area { background: #fff; border: 3px solid var(--wood); border-radius: 22px; box-shadow: 0 5px 0 var(--wood); padding: 5px 14px; margin-bottom: 4px; row-gap: 4px; }
+        h1.app-title { color: var(--char); text-shadow: none; margin: 0; }
+        #room-name-chip { background: var(--cream-2); color: var(--char); border: 2px solid var(--wood); }
+        .header-controls { gap: 8px; }
+        .sound-toggle { background: var(--cream-2); border: 2px solid var(--wood); border-radius: 18px; gap: 3px; padding: 3px; }
+        .sound-toggle button { color: var(--char); border-radius: 14px; min-height: 44px; padding: 6px clamp(9px, 0.8vw, 16px); }
+        .volume-container { padding: 4px 14px; min-height: 48px; }
+        #volume-slider { width: clamp(90px, 8vw, 170px); }
+        .sound-toggle button.on { background: #fff; color: var(--char); box-shadow: inset 0 0 0 3px var(--coral), 0 4px 0 var(--wood-d); }
+        .volume-container { background: var(--cream-2); border: 2px solid var(--wood); border-radius: 18px; }
+        .volume-label { color: var(--char); }
+        #volume-value { color: var(--coral-d); }
+        #volume-slider { accent-color: var(--coral); }
+
+        /* 활동 탭: 눌리는 타일 */
+        .tab-btn { background: var(--wood); color: var(--char); border-radius: 16px; min-height: 52px; box-shadow: 0 5px 0 var(--wood-d); }
+        .tab-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--wood-d); }
+        .tab-btn.active { background: #fff; color: var(--char); box-shadow: inset 0 0 0 3px var(--char), 0 5px 0 var(--wood-d); }
+        #tab-multi { background: var(--coral) !important; color: #fff !important; }
+        #tab-multi.active { background: #fff !important; color: var(--coral-d) !important; box-shadow: inset 0 0 0 3px var(--coral), 0 5px 0 var(--wood-d); }
+        #tab-free-reg { background: #4CB063 !important; }
+
+        /* 활동 패널: 두꺼운 테두리의 교구 판 */
+        .control-panel { border: 3px solid var(--wood); border-radius: 24px; box-shadow: 0 6px 0 var(--wood); }
+        .panel-head { border-bottom: 3px dashed var(--cream-2); }
+        .sheet-display { background-color: var(--cream); border: 2px solid var(--cream-2); }
+        .action-btn { border-radius: 16px; min-height: 52px; box-shadow: 0 5px 0 rgba(0,0,0,0.18); }
+        .profile-card { background: var(--cream); border-color: var(--wood); border-radius: 20px; }
+        .modal-box { border: 3px solid var(--wood); border-radius: 26px; }
+        .modal-overlay { background: rgba(60,50,35,0.55); }
+        .setting-select { border-color: var(--wood); }
+
+        /* 대기·잠금 화면 */
+        #student-blocker { background: rgba(247,244,235,0.98); color: var(--char); }
+        #student-blocker h2 { color: var(--coral-d) !important; }
+        #blocker-name { color: var(--char) !important; }
+        #lock-btn { background: #fff; border: 3px solid var(--wood); color: var(--char); box-shadow: 0 4px 0 var(--wood); }
+
+        /* ───── 원목 트레이 + 펠트 ───── */
+        .bell-area-container { background: linear-gradient(180deg, var(--tray-1), var(--tray-2)); border-radius: 26px 26px 18px 18px; padding: clamp(8px, 1vw, 16px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 6px 0 #9C7244; margin-bottom: 0.6vh; }
+        .bell-container { background: var(--felt); border-radius: 18px; padding: clamp(8px, 1vw, 16px); box-shadow: inset 0 4px 12px rgba(90,60,30,0.28); }
+
+        /* 음별 색 변수 (악보 배지 .c4 등은 기존 색 그대로) */
+        .bell.c4 { --nc: #E74C3C; --nl: #FF7A6E; --on: #fff; --step: 0; }
+        .bell.d4 { --nc: #E67E22; --nl: #FFA45C; --on: #fff; --step: 1; }
+        .bell.e4 { --nc: #F1C40F; --nl: #FFE066; --on: #4a3200; --step: 2; }
+        .bell.f4 { --nc: #2ECC71; --nl: #6BE6A0; --on: #fff; --step: 3; }
+        .bell.g4 { --nc: #3498DB; --nl: #7DBDF5; --on: #fff; --step: 4; }
+        .bell.a4 { --nc: #1A5276; --nl: #4A7FB0; --on: #fff; --step: 5; }
+        .bell.b4 { --nc: #8E44AD; --nl: #B77AD4; --on: #fff; --step: 6; }
+        .bell.c5 { --nc: #DADCE4; --nl: #FFFFFF; --on: #444; --step: 7; }
+
+        /* 공통: 누르면 살짝 내려가고 흰 테두리 (네온 번쩍임 대신 차분한 반응) */
+        .bell { position: relative; color: var(--on); border: 3px solid rgba(0,0,0,0.12); box-shadow: 0 6px 0 rgba(0,0,0,0.18); }
+        .bell > span { position: relative; z-index: 2; }
+        .bell:active, .bell.playing { transform: translateY(5px); filter: brightness(1.1); box-shadow: 0 1px 0 rgba(0,0,0,0.18), 0 0 0 6px rgba(255,255,255,0.85); }
+        .bell.c5 { border-color: #A9ADB8; }
+        /* 기존 기능 보호: 합주에서 숨긴 건반은 자리를 차지하지 않음 / 힌트 목표 건반은 굵은 테두리 + 확대 */
+        .bell.multi-bell-hidden { position: absolute !important; }
+        .bell.practice-active-note { border: 5px solid #333 !important; transform: scale(1.12); z-index: 10; box-shadow: 0 0 0 6px #FFD43B, 0 6px 0 rgba(0,0,0,0.18); }
+
+        /* 🎹 건반음: 흰 건반 + 아래쪽 색 띠 */
+        body[data-inst="piano"] .bell { border-radius: 8px 8px 18px 18px; background: linear-gradient(to top, var(--nc) 0 45%, #fff 45% 100%); border-color: #D5D2C6; }
+        body[data-inst="piano"] .bell-container { gap: clamp(3px, 0.4vw, 6px); }
+
+        /* 🔔 핸드벨: 손잡이 + 종 몸통 + 넓은 테 (낮은 음일수록 큰 종) */
+        body[data-inst="bell"] .bell { border-radius: 46% 46% 16px 16px / 36% 36% 16px 16px; background: radial-gradient(90% 55% at 30% 20%, rgba(255,255,255,0.55), transparent 45%), linear-gradient(180deg, var(--nl), var(--nc)); overflow: visible; }
+        body[data-inst="bell"] .bell::before { content: ""; position: absolute; top: -24px; left: 50%; width: 24%; height: 30px; transform: translateX(-50%); background: linear-gradient(180deg, #6A5238, #3A2C1E); border-radius: 12px 12px 4px 4px; }
+        body[data-inst="bell"] .bell::after { content: ""; position: absolute; bottom: -4px; left: -7%; right: -7%; height: 16px; background: var(--nc); border-radius: 10px; filter: brightness(0.9); }
+
+        /* 🌈 실로폰: 길이가 줄어드는 막대 + 은색 고정핀 2개 */
+        body[data-inst="xylo"] .bell-container { align-items: center; }
+        body[data-inst="xylo"] .bell { border-radius: 12px; justify-content: center; padding-bottom: 0; background: linear-gradient(90deg, rgba(255,255,255,0.28), transparent 30%, transparent 72%, rgba(0,0,0,0.10)), linear-gradient(180deg, var(--nl), var(--nc)); }
+        body[data-inst="xylo"] .bell::before, body[data-inst="xylo"] .bell::after { content: ""; position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #A9AEB8 60%, #7E8590); box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        body[data-inst="xylo"] .bell::before { top: 10px; } body[data-inst="xylo"] .bell::after { bottom: 10px; }
+
+        /* 🪵 마림바: 나뭇결 막대 + 위쪽 음 색깔 머리 */
+        body[data-inst="marimba"] .bell { border-radius: 16px; justify-content: center; padding-bottom: 0; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.4); border-color: #8A5A2E; background: linear-gradient(180deg, var(--nc) 0 30%, transparent 30%), repeating-linear-gradient(90deg, rgba(90,50,20,0.10) 0 3px, transparent 3px 10px), linear-gradient(180deg, #DDA66C, #AE6F3D); }
+
+        /* ✨ 오르골: 금속 빗살 (위쪽 받침에 매달린 모양) */
+        body[data-inst="musicbox"] .bell-container { align-items: flex-start; border-top: 14px solid #A7ACB5; }
+        body[data-inst="musicbox"] .bell { max-width: clamp(60px, 7.5vw, 112px); border-radius: 4px 4px 26px 26px; justify-content: flex-end; padding-bottom: clamp(8px, 1vw, 14px); color: var(--on); border-color: rgba(0,0,0,0.18); background: linear-gradient(0deg, var(--nc) 0 38%, transparent 38%), linear-gradient(90deg, #B8BCC4, #F2F3F6 45%, #C9CCD3 60%, #9EA3AC); }
+
+        /* 🎶 리코더: 가로로 놓인 리코더 몸통 위의 동그란 구멍 */
+        body[data-inst="recorder"] .bell-container { align-items: center; background: linear-gradient(180deg, transparent 0 30%, #E2CFA2 30%, #F6EDD3 42%, #E9D9B4 62%, #D7C08D 70%, transparent 70%), var(--felt); }
+        body[data-inst="recorder"] .bell { flex: 0 1 auto; height: auto; aspect-ratio: 1; width: min(10.5vw, calc(var(--bell-h) * 0.5)); max-width: none; border-radius: 50%; justify-content: center; padding: 0; border: 4px solid #C9B27E; background: radial-gradient(circle, #2E2A26 0 30%, var(--nc) 31% 100%); }
+        body[data-inst="recorder"] .bell > span { color: #fff; font-size: 0.8em; }
+
+        /* 태블릿·전자칠판: 막대·종은 높은 음일수록 짧게 */
+        @media (min-width: 761px) {
+            body[data-inst="bell"] .bell { height: calc(100% - 26px - var(--step) * 2.6%); }
+            body[data-inst="xylo"] .bell { height: calc(100% - var(--step) * 5%); }
+            body[data-inst="marimba"] .bell { height: calc(100% - var(--step) * 4.2%); }
+            body[data-inst="musicbox"] .bell { height: calc(100% - var(--step) * 5.5%); }
+        }
+        @media (max-width: 760px) {
+            .header-area { border-radius: 16px; }
+            .tab-btn { min-height: 46px; }
+            body[data-inst="bell"] .bell::before { top: -14px; height: 18px; }
+            body[data-inst="recorder"] .bell { flex: 0 0 auto; width: auto; height: calc(50% - 8px); }
+            body[data-inst="musicbox"] .bell { max-width: none; }
+        }
+            #panel-options, #panel-dashboard { overflow-y: auto; }
+        body.no-bells .bell-area-container { display: none !important; }
+        .dash-wrap { display: flex; gap: 14px; flex: 1; min-height: 0; }
+        #qr-box { flex: 0 0 230px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: var(--panel-soft); border-radius: 16px; padding: 12px; }
+        .dash-wrap .profile-container { flex: 1; margin-top: 0; align-content: start; }
+        .mboard { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+        .mcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; border-radius: 18px; border: 4px solid #e5e9f4; background: var(--cream); min-width: 130px; }
+        .mcard.turn { border-color: #e74c3c; background: #fff; box-shadow: 0 0 0 6px rgba(231,76,60,.25); }
+        .mcard img { width: clamp(60px, 6vh, 84px); height: clamp(60px, 6vh, 84px); border-radius: 50%; object-fit: cover; background: #eee; }
+        .mcard b { font-size: var(--fs-body); }
+        .mcard .gear { position: absolute; top: 2px; right: 2px; border: none; background: #e8ebf2; border-radius: 10px; font-size: 1.1rem; padding: 4px 8px; cursor: pointer; }
+        .now-card { display: flex; align-items: center; gap: 24px; background: #fff; border: 5px solid #e74c3c; border-radius: 28px; padding: 10px 34px; margin: 6px auto 10px; width: fit-content; }
+        .now-card img { width: clamp(90px, 12vh, 150px); height: clamp(90px, 12vh, 150px); border-radius: 50%; object-fit: cover; border: 5px solid #e74c3c; background: #eee; }
+        .now-card .nm { font-size: clamp(1.8rem, 3.4vh, 3rem); font-weight: 900; }
+        .nwrap { position: relative; display: inline-block; }
+        .nwrap .ownav { position: absolute; right: -6px; bottom: -6px; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; background: #eee; }
+        .sopt-row { margin-bottom: 12px; }
+        .sopt-row .lbl { font-weight: 900; margin-bottom: 4px; }
+        .sopt-row .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+        .sopt-row .seg button { padding: 10px 16px; border: none; border-radius: 10px; background: #e8ebf2; color: #5b6182; font-weight: 800; font-size: var(--fs-body); cursor: pointer; }
+        .sopt-row .seg button.on { background: #8e44ad; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <svg id="hint-svg-overlay">
+        <defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#E74C3C" /></marker></defs>
+        <path id="hint-arrow-path" fill="none" stroke="#E74C3C" stroke-width="6" class="dash-anim" marker-end="url(#arrowhead)" stroke-linecap="round" />
+    </svg>
+
+    <!-- ═══════════ 입장 화면 ═══════════ -->
+    <div id="entry-screen" style="display:flex;">
+        <div class="entry-box" id="entry-selection">
+            <h1 class="entry-title font-display">🎵 스마트 핸드벨</h1>
+            <p class="entry-sub">어떤 역할로 입장하시나요?</p>
+            <button class="btn-large" style="background: #e74c3c;" onclick="window.showTeacherForm()">👨‍🏫 선생님으로 입장</button>
+            <button class="btn-large" style="background: #3498db;" onclick="window.showStudentForm()">🧑‍🎓 학생(합주) 입장</button>
+            <button class="btn-large" style="background: #2ecc71;" onclick="window.enterAsFreeUser()">🎵 자유 이용자 입장</button>
+            <button class="admin-link" onclick="window.openAdminLogin()">⚙ 프로그램 관리자</button>
+        </div>
+
+        <!-- 교사 입장 -->
+        <div class="entry-box hidden" id="entry-teacher-form">
+            <h2 class="font-display" style="color: #e74c3c; margin-top: 0; font-size:clamp(1.8rem,2vw+1rem,2.6rem);">👨‍🏫 선생님 입장</h2>
+            <p style="color:var(--ink-soft); font-weight:600; font-size:var(--fs-body); margin-top:0;">이름으로 나만의 교실(방)이 만들어져요.<br>같은 이름 + 비밀번호로 다시 들어올 수 있어요.</p>
+            <input type="text" id="teacher-name-input" class="entry-input" placeholder="선생님 이름 (예: 김지구)" maxlength="12">
+            <input type="tel" id="teacher-pw-input" class="entry-input" placeholder="방 비밀번호 (기본 0000)" maxlength="8" inputmode="numeric">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-large" style="background: #e74c3c; flex: 2; margin:0;" onclick="window.enterAsTeacher()">🚪 내 교실 입장</button>
+                <button class="btn-large" style="background: #95a5a6; flex: 1; margin:0;" onclick="window.backToEntrySelection()">취소</button>
+            </div>
+        </div>
+
+        <!-- 학생 입장 1단계: 방 선택 + 비번 -->
+        <div class="entry-box hidden" id="entry-student-room">
+            <h2 class="font-display" style="color: #3498db; margin-top: 0; font-size:clamp(1.8rem,2vw+1rem,2.6rem);">🧑‍🎓 학생 입장</h2>
+            <p style="color:var(--ink-soft); font-weight:600; font-size:var(--fs-body); margin-top:0;">선생님 교실을 고르고 비밀번호를 입력하세요.</p>
+            <select id="room-list-select" class="entry-input" style="font-weight:800;"></select>
+            <input type="tel" id="student-room-pw" class="entry-input" placeholder="교실 비밀번호" maxlength="8" inputmode="numeric">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-large" style="background: #3498db; flex: 2; margin:0;" onclick="window.verifyRoomPassword()">다음 ▶</button>
+                <button class="btn-large" style="background: #95a5a6; flex: 1; margin:0;" onclick="window.backToEntrySelection()">취소</button>
+            </div>
+            <button class="admin-link" style="color:#8a90b0;" onclick="window.refreshRoomList()">🔄 교실 목록 새로고침</button>
+        </div>
+
+        <!-- 학생 입장 2단계: 프로필 -->
+        <div class="entry-box hidden" id="entry-student-form">
+            <h2 class="font-display" style="color: #3498db; margin-top: 0; font-size:clamp(1.8rem,2vw+1rem,2.6rem);" id="student-form-room-title">🧑‍🎓 학생 입장</h2>
+            <select id="entry-slot-select" class="entry-input" style="border-color:#3498db; font-weight:800;"></select>
+            <input type="text" id="entry-name" class="entry-input" placeholder="이름 입력 (앨범 사진 선택 시 자동입력)">
+            <div style="margin-bottom: 16px; text-align:center;">
+                <img id="entry-photo-preview" class="preview-img hidden" src="" style="width:100px; height:100px; border-color:#3498db;">
+                <div id="entry-photo-placeholder" class="preview-img" style="display:flex;align-items:center;justify-content:center;font-size:3rem; border-color:#3498db; width:100px; height:100px;">👤</div>
+                <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
+                    <button class="action-btn" onclick="window.openCamera('entry')" style="background: #2ecc71;">📷 카메라</button>
+                    <label for="entry-file-upload" class="action-btn" style="background: #16a085; cursor: pointer; display:inline-block;">📁 앨범 선택</label>
+                    <input type="file" id="entry-file-upload" accept="image/*" style="display:none;" onchange="window.handleEntryFileUpload(event)">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-large" style="background: #3498db; flex: 2; margin:0;" onclick="window.joinAsStudent()">🚀 입장하기</button>
+                <button class="btn-large" style="background: #95a5a6; flex: 1; margin:0;" onclick="window.backToEntrySelection()">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 학생 대기 화면 -->
+    <div id="student-blocker" class="hidden">
+        <h2 class="font-display" style="color: #ffb703; font-size: clamp(3rem, 5vw, 5rem); margin-bottom: 16px;">⏳ 대기 중</h2>
+        <p style="font-size: clamp(1.3rem, 1.6vw, 2rem); font-weight:600;">선생님의 활동 승인을 기다리고 있습니다.</p>
+        <div id="blocker-name" style="font-size: clamp(1.6rem, 2.2vw, 2.5rem); font-weight: 800; color: #6cb1f5; margin-top: 24px;"></div>
+    </div>
+
+    <!-- 학생 잠금 해제 버튼 -->
+    <button id="lock-btn" class="hidden" onclick="window.openPinPad()">🔒</button>
+
+    <!-- PIN 패드 -->
+    <div id="pin-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width: 420px;">
+            <h3 class="font-display" style="margin:0 0 4px 0; font-size:var(--fs-h3);">🔒 잠금 해제</h3>
+            <p style="color:var(--ink-soft); font-weight:600; margin:4px 0 0 0; font-size:var(--fs-body);">교실 비밀번호를 입력하면 나갈 수 있어요.</p>
+            <div class="pin-dots" id="pin-dots"></div>
+            <div class="pin-grid">
+                <button class="pin-key" onclick="window.pinPress('1')">1</button><button class="pin-key" onclick="window.pinPress('2')">2</button><button class="pin-key" onclick="window.pinPress('3')">3</button>
+                <button class="pin-key" onclick="window.pinPress('4')">4</button><button class="pin-key" onclick="window.pinPress('5')">5</button><button class="pin-key" onclick="window.pinPress('6')">6</button>
+                <button class="pin-key" onclick="window.pinPress('7')">7</button><button class="pin-key" onclick="window.pinPress('8')">8</button><button class="pin-key" onclick="window.pinPress('9')">9</button>
+                <button class="pin-key" style="background:#fdecea; color:#c0392b;" onclick="window.pinClear()">지움</button>
+                <button class="pin-key" onclick="window.pinPress('0')">0</button>
+                <button class="pin-key" style="background:#eafaf1; color:#1e8449;" onclick="window.pinClose()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 카메라 모달 -->
+    <div id="camera-modal" class="modal-overlay hidden" style="background: rgba(0,0,0,0.9); z-index: 6000;">
+        <div style="text-align:center; width:100%; max-width:620px;">
+            <video id="camera-video" autoplay playsinline></video>
+            <div style="margin-top: 22px;">
+                <button class="action-btn" onclick="window.capturePhoto()" style="padding:15px 40px; font-size:1.4rem;">📸 찰칵</button>
+                <button class="action-btn" onclick="window.closeCamera()" style="background:#e74c3c; padding:15px 40px; font-size:1.4rem;">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 관리자 패널 -->
+    <div id="admin-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width: 720px; text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="font-display" style="margin:0; font-size:var(--fs-h3);">⚙ 프로그램 관리자</h3>
+                <button class="mini-btn" style="background:#95a5a6;" onclick="window.closeAdmin()">닫기</button>
+            </div>
+            <p style="color:var(--ink-soft); font-weight:600; font-size:var(--fs-body);">모든 교실의 비밀번호 초기화(0000)와 삭제가 가능합니다.</p>
+            <div id="admin-room-list"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════ 메인 앱 ═══════════ -->
+    <div id="main-app" class="hidden">
+
+        <div class="header-area">
+            <h1 class="app-title font-display">🎵 스마트 핸드벨 교실 <span id="room-name-chip" class="hidden"></span></h1>
+            <div class="header-controls">
+                <div class="sound-toggle" title="소리 종류">
+                    <button id="snd-piano" class="on" data-snd="piano" onclick="window.setSoundType('piano')" title="건반음">🎹<span class="snd-lbl"> 건반음</span></button>
+                    <button id="snd-bell" data-snd="bell" onclick="window.setSoundType('bell')" title="핸드벨">🔔<span class="snd-lbl"> 핸드벨</span></button>
+                    <button id="snd-xylo" data-snd="xylo" onclick="window.setSoundType('xylo')" title="실로폰">🌈<span class="snd-lbl"> 실로폰</span></button>
+                    <button id="snd-marimba" data-snd="marimba" onclick="window.setSoundType('marimba')" title="마림바">🪵<span class="snd-lbl"> 마림바</span></button>
+                    <button id="snd-musicbox" data-snd="musicbox" onclick="window.setSoundType('musicbox')" title="오르골">✨<span class="snd-lbl"> 오르골</span></button>
+                    <button id="snd-recorder" data-snd="recorder" onclick="window.setSoundType('recorder')" title="리코더">🎶<span class="snd-lbl"> 리코더</span></button>
+                </div>
+                <div class="volume-container">
+                    <span class="volume-label">🔊 증폭</span>
+                    <input type="range" id="volume-slider" min="100" max="1000" value="500" oninput="window.updateVolumeDisplay(this.value)">
+                    <span id="volume-value">500%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs no-print" id="main-tabs">
+            <button class="tab-btn active" onclick="window.setMode('dashboard')" id="tab-dashboard">👨‍👩‍👧‍👦 접속 관리</button>
+            <button class="tab-btn" onclick="window.setMode('options')" id="tab-options" style="background:#8e44ad; color:white;">⚙️ 옵션·편성</button>
+            <button class="tab-btn hidden" onclick="window.openFreeUserRegistration()" id="tab-free-reg" style="background-color:#27ae60; color:white;">👤 연주자 등록</button>
+            <button class="tab-btn" onclick="window.setMode('free')">자유 연주</button>
+            <button class="tab-btn" onclick="window.setMode('game')">소리 맞추기</button>
+            <button class="tab-btn" onclick="window.setMode('maker')">악보 만들기</button>
+            <button class="tab-btn" onclick="window.setMode('practice')">지정곡 연습</button>
+            <button class="tab-btn" onclick="window.setMode('together')">🤝 2인 연주</button>
+            <button class="tab-btn" onclick="window.setMode('multi')" id="tab-multi" style="background:#e74c3c; color:white;">📡 실시간 합주</button>
+        </div>
+
+        <!-- 접속 관리 -->
+        <div id="panel-dashboard" class="control-panel">
+            <div class="panel-head">
+                <h3 style="color:#9b59b6;">👨‍👩‍👧‍👦 학생 접속 관리</h3>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span id="room-pw-display" style="font-weight:800; color:var(--ink-soft); font-size:var(--fs-body); background:var(--panel-soft); padding:8px 14px; border-radius:10px;"></span>
+                    <button class="action-btn" onclick="window.changeRoomPassword()" style="background:#f39c12; margin:0;">🔑 비번 변경</button>
+                    <button class="action-btn" onclick="window.resetAllStudents()" style="background:#e74c3c; margin:0;">🔄 학생 초기화</button>
+                    <button class="action-btn" onclick="window.teacherLogout()" style="background:#34495e; margin:0;">🚪 로그아웃</button>
+                </div>
+            </div>
+            <div class="dash-wrap">
+                <div id="qr-box">
+                    <div style="font-weight:900; color:#8e44ad;">📱 QR로 입장</div>
+                    <div id="qr-canvas" style="background:#fff; padding:8px; border-radius:10px; min-width:190px; min-height:190px;"></div>
+                    <div style="font-weight:700; color:var(--ink-soft); font-size:0.95rem;"><span id="qr-pw-hint"></span></div>
+                    <div id="qr-url" style="font-size:0.75rem; color:#8a90b0; word-break:break-all;"></div>
+                </div>
+                <div class="profile-container" id="teacher-dashboard-grid"></div>
+            </div>
+        </div>
+
+        <!-- 옵션·편성 -->
+        <div id="panel-options" class="control-panel hidden">
+            <div class="panel-head"><h3 style="color:#8e44ad;">⚙️ 옵션 · 연주 편성</h3></div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+                <div style="background:var(--panel-soft); border-radius:16px; padding:14px 18px;">
+                    <div style="font-weight:900; font-size:var(--fs-h3); margin-bottom:8px;">🔊 소리 나오는 곳</div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="action-btn" id="opt-snd-local" onclick="window.setRoomOpt('boardSound', false)" style="margin:0;">📱 디벗에서 소리</button>
+                        <button class="action-btn" id="opt-snd-board" onclick="window.setRoomOpt('boardSound', true)" style="margin:0;">🖥️ 전자칠판에서 소리 (디벗은 무음)</button>
+                    </div>
+                </div>
+                <div style="background:var(--panel-soft); border-radius:16px; padding:14px 18px;">
+                    <div style="font-weight:900; font-size:var(--fs-h3); margin-bottom:4px;">⏱️ 칠판 소리 간격 <span style="font-size:var(--fs-body); font-weight:700; color:var(--ink-soft);">(디벗에서 연타·동시에 눌러도 소리가 겹치지 않게 시간차를 둬요)</span></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;" id="opt-gap-row">
+                        <button class="action-btn" data-gap="0" onclick="window.setRoomOpt('soundGap', 0)" style="margin:0;">없음</button>
+                        <button class="action-btn" data-gap="200" onclick="window.setRoomOpt('soundGap', 200)" style="margin:0;">0.2초</button>
+                        <button class="action-btn" data-gap="350" onclick="window.setRoomOpt('soundGap', 350)" style="margin:0;">0.35초</button>
+                        <button class="action-btn" data-gap="500" onclick="window.setRoomOpt('soundGap', 500)" style="margin:0;">0.5초</button>
+                        <button class="action-btn" data-gap="800" onclick="window.setRoomOpt('soundGap', 800)" style="margin:0;">0.8초</button>
+                    </div>
+                </div>
+                <div style="background:var(--panel-soft); border-radius:16px; padding:14px 18px;">
+                    <div style="font-weight:900; font-size:var(--fs-h3); margin-bottom:4px;">🎼 누가 연주할까요? <span id="opt-formation-label" style="color:#8e44ad;"></span></div>
+                    <div style="font-weight:700; color:var(--ink-soft); font-size:var(--fs-body); margin-bottom:10px;">연주할 학생을 <b>누르는 순서대로</b> 정해져요. 1명 = 독주, 2~6명 = 협주(차례대로 돌아가며). 아무도 안 고르면 승인된 학생 모두가 번갈아 연주해요. 고르지 않은 학생은 지켜봐요.</div>
+                    <div id="opt-player-grid" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
+                    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                        <button class="action-btn" onclick="window.setRoomPlayers([])" style="margin:0; background:#95a5a6;">선택 모두 해제</button>
+                        <button class="action-btn" onclick="window.setRoomPlayers('all')" style="margin:0; background:#3498db;">승인된 학생 모두 선택</button>
+                        <button class="action-btn" onclick="window.setMode('multi')" style="margin:0; background:#e74c3c;">📡 실시간 합주로 가기 ▶</button>
+                    </div>
+                </div>
+                <div style="background:var(--panel-soft); border-radius:16px; padding:14px 18px;">
+                    <div style="font-weight:900; font-size:var(--fs-h3); margin-bottom:8px;">🔗 QR 코드</div>
+                    <button class="action-btn" id="opt-qrpw" onclick="window.setRoomOpt('qrPw', !window.roomOpts.qrPw)" style="margin:0;"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 자유 연주 -->
+        <div id="panel-free" class="control-panel hidden">
+            <div class="panel-head">
+                <h3>자유 연주</h3>
+                <button class="action-btn" onclick="window.openSingleSettings('free')" style="background:#34495e;">⚙️ 설정</button>
+            </div>
+            <div id="free-play-display" class="sheet-display" style="flex:1; display:flex; align-items:center; justify-content:center; gap: 20px; background: transparent;"></div>
+        </div>
+
+        <!-- 소리 맞추기 -->
+        <div id="panel-game" class="control-panel hidden">
+            <div class="panel-head" style="margin-bottom:12px;">
+                <h3>소리 맞추기 게임</h3>
+                <button class="action-btn" onclick="window.openSingleSettings('game')" style="background:#34495e;">⚙️ 설정</button>
+            </div>
+            <div>
+                <button class="action-btn" onclick="window.startGameMode()" style="background:#3498DB; padding:14px 30px;">▶ 게임 시작</button>
+                <button class="action-btn" onclick="window.replayGameNote()" id="btn-replay-game" style="background:#95A5A6; display:none; padding:14px 30px;">🔊 다시 듣기</button>
+            </div>
+            <div id="game-status" class="score-text" style="color:#8E44AD; margin-top:20px;">시작 버튼을 눌러주세요.</div>
+        </div>
+
+        <!-- 악보 만들기 -->
+        <div id="panel-maker" class="control-panel hidden">
+            <div class="panel-head">
+                <h3 style="color:#9b59b6;">악보 만들기</h3>
+                <button class="action-btn" onclick="window.openMakerSettings()" style="background:#9b59b6; margin:0;">⚙️ 옵션 설정</button>
+            </div>
+            <div id="maker-status" class="score-text hidden" style="color:#9b59b6;">🎯 지정된 건반을 누르세요!</div>
+            <div id="maker-sheet" class="sheet-display" style="flex:1; margin-top:10px; align-items:flex-start; align-content:flex-start;"></div>
+        </div>
+
+        <!-- 지정곡 연습 -->
+        <div id="panel-practice" class="control-panel hidden">
+            <div class="panel-head">
+                <h3 style="color:#3498DB;">지정곡 연습</h3>
+                <button class="action-btn" onclick="window.openPracticeSettings()" style="background:#3498DB;">⚙️ 설정 및 시작</button>
+            </div>
+            <div id="practice-status" class="score-text" style="color:#3498DB;">설정 창(⚙️)에서 곡을 선택하고 연습을 시작하세요.</div>
+            <div id="practice-sheet" class="sheet-display" style="flex:1; align-items:flex-start; align-content:flex-start;"></div>
+        </div>
+
+        <!-- 2인 연주 -->
+        <div id="panel-together" class="control-panel hidden">
+            <div class="panel-head" style="margin-bottom: 8px;">
+                <h3 style="color:#e67e22;">🤝 2인 함께 연주</h3>
+                <button class="action-btn" onclick="window.openTogetherSettings()" style="background:#e67e22;">⚙️ 설정 및 시작</button>
+            </div>
+            <div id="together-status" class="score-text" style="color:#e67e22; margin-bottom:8px;">설정 창(⚙️)에서 연주 시작을 누르세요.</div>
+            <div id="together-sheet" class="sheet-display" style="flex:1; align-items:flex-start; align-content:flex-start;"></div>
+        </div>
+
+        <!-- 실시간 합주 -->
+        <div id="panel-multi" class="control-panel hidden">
+            <h3 class="font-display" style="color: #e74c3c; font-size: var(--fs-h3); margin: 0 0 12px 0;">📡 실시간 합주</h3>
+            <div id="multi-teacher-controls" class="hidden" style="background:#fdf2e9; padding:14px; border-radius:15px; border:3px solid #e74c3c; margin-bottom:12px;">
+                <div style="display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap;">
+                    <select id="multi-song-select" class="setting-select" style="flex:none;"></select>
+                    <select id="multi-bell-visibility" class="setting-select" style="flex:none;" onchange="window.updateBellVisibility()"><option value="1">건반 1개 띄우기</option><option value="2">건반 2개</option><option value="3">건반 3개</option><option value="4">건반 4개</option><option value="8" selected>전체 건반(8개)</option></select>
+                    <span style="font-size:var(--fs-body); font-weight:800; background:white; padding:10px 18px; border-radius:10px; border:2px solid #ccc;">참여: <b id="auto-player-count" style="color:#e74c3c;">0</b>명</span>
+                    <button class="action-btn" onclick="window.startMultiplayer()" style="background:#e74c3c;">▶ 전체 시작</button>
+                    <button class="action-btn" onclick="window.stopMultiplayer()" style="background:#95a5a6;">⏹ 중지</button>
+                </div>
+            </div>
+            <div id="multi-board" class="mboard hidden"></div>
+            <div id="multi-student-view" style="display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; min-height:0; overflow-y:auto;">
+                <h2 id="multi-status-text" class="font-display" style="font-size:clamp(1.5rem, 2vw, 2.4rem); color:#555; margin-bottom:16px;">대기 중...</h2>
+                <div id="multi-target-note" style="display:flex; flex-direction:column; align-items:center; width:100%;"></div>
+            </div>
+        </div>
+
+        <div class="bell-area-container no-print">
+            <div class="bell-container" id="bells"></div>
+        </div>
+    </div>
+
+    <div id="stu-opt-modal" class="modal-overlay hidden"><div class="modal-box" style="border:4px solid #8e44ad; max-width:640px;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;"><img id="sopt-photo" class="preview-img" style="margin:0;"><h3 id="sopt-name" class="font-display" style="margin:0; color:#8e44ad;"></h3></div>
+        <div id="sopt-body"></div>
+        <button class="action-btn" onclick="window.closeStuOpt()" style="background:#8e44ad;">닫기</button>
+    </div></div>
+
+    <!-- 연주자 등록 (자유 이용자) -->
+    <div id="free-user-reg-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="border: 4px solid #2ecc71; max-width: 550px;">
+            <h3 class="font-display" style="color: #2ecc71; margin-top: 0; margin-bottom: 10px; font-size: var(--fs-h3);">👤 연주자 등록</h3>
+            <select id="free-reg-slot" onchange="window.loadFreeUserSlot()" class="entry-input" style="border-color:#2ecc71; font-weight:800;"><option value="1">1번 연주자</option><option value="2">2번 연주자</option><option value="3">3번 연주자</option><option value="4">4번 연주자</option><option value="5">5번 연주자</option><option value="6">6번 연주자</option></select>
+            <input type="text" id="free-user-name" class="entry-input" placeholder="이름 입력">
+            <div style="margin-bottom: 16px; text-align:center;">
+                <img id="free-user-photo-preview" class="preview-img hidden" src="" style="width:100px; height:100px; border-color:#2ecc71;">
+                <div id="free-user-photo-placeholder" class="preview-img" style="display:flex;align-items:center;justify-content:center;font-size:3rem; border-color:#2ecc71; width:100px; height:100px;">👤</div>
+                <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
+                    <button class="action-btn" onclick="window.openCamera('free')" style="background: #2ecc71;">📷 카메라</button>
+                    <label for="free-user-file" class="action-btn" style="background: #16a085; cursor: pointer; display:inline-block;">📁 앨범 선택</label>
+                    <input type="file" id="free-user-file" accept="image/*" style="display:none;" onchange="window.handleFreeUserFile(event)">
+                </div>
+            </div>
+            <div class="setting-row" style="background:#e9f7ef; padding:14px; border-radius:10px;">
+                <span class="setting-label" style="color:#27ae60;">힌트 모드:</span>
+                <select id="free-user-hint-select" class="setting-select" style="border-color:#2ecc71;"><option value="none" selected>💡 없음</option><option value="arrow">💡 실시간 화살표</option><option value="avatar">💡 정답 위 사진</option></select>
+            </div>
+            <div style="display: flex; gap: 14px; margin-top: 20px;">
+                <button class="btn-large" style="background: #2ecc71; flex: 2; margin:0;" onclick="window.saveFreeUser()">✅ 저장 및 적용</button>
+                <button class="btn-large" style="background: #95a5a6; flex: 1; margin:0;" onclick="window.closeFreeUserReg()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단일 모드 설정 -->
+    <div id="single-settings-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="border: 4px solid #34495e; max-width: 520px;">
+            <h3 id="single-settings-title" class="font-display" style="color: #34495e; margin-top: 0; margin-bottom: 22px; font-size: var(--fs-h3);">⚙️ 설정</h3>
+            <div class="setting-row" style="background: #f4f6f7; padding: 14px; border-radius: 10px;"><span class="setting-label">현재 연주자:</span><select id="single-player-select" class="setting-select" style="font-weight:800; border-color:#34495e;" onchange="window.updateSingleModalHint()"></select></div>
+            <div id="single-hint-control" class="setting-row hidden" style="background: #e9f7ef; padding: 10px; border-radius: 10px;"><span class="setting-label">힌트 모드:</span><select id="modal-single-hint" class="setting-select" style="border-color:#2ecc71;"><option value="none">💡 없음</option><option value="arrow">💡 실시간 화살표</option><option value="avatar">💡 정답 위 사진</option></select></div>
+            <div id="maker-extra-controls" class="hidden" style="margin-top:16px; border-top:2px solid #eee; padding-top:16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;"><button class="action-btn" onclick="window.playMakerSheet()" style="background:#9b59b6;">▶ 들어보기</button><button class="action-btn" onclick="window.startMakerInteractive()" style="background:#3498DB;">🎯 따라 치기</button><button class="action-btn" onclick="window.clearMakerSheet()" style="background:#E74C3C;">🗑️ 비우기</button></div>
+            <div style="display: flex; justify-content: center; margin-top: 24px;"><button class="action-btn" onclick="window.applySingleSettings()" style="background-color: #34495e; padding: 12px 40px;">✅ 확인</button></div>
+        </div>
+    </div>
+
+    <!-- 지정곡 연습 설정 -->
+    <div id="practice-settings-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="border: 4px solid #3498DB; max-width: 620px;">
+            <h3 class="font-display" style="color: #3498DB; margin-top: 0; margin-bottom: 22px; font-size: var(--fs-h3);">🎵 지정곡 연습 설정</h3>
+            <div class="setting-row" style="background: #eaf2f8; padding: 14px; border-radius: 10px;"><span class="setting-label">현재 연주자:</span><select id="practice-player-select" class="setting-select" style="font-weight:800; border-color:#3498DB;" onchange="window.updatePracticeModalHint()"></select></div>
+            <div class="setting-row" style="background: #e9f7ef; padding: 10px; border-radius: 10px;"><span class="setting-label">힌트 모드:</span><select id="modal-practice-hint" class="setting-select" style="border-color:#2ecc71;"><option value="none">💡 없음</option><option value="arrow">💡 실시간 화살표</option><option value="avatar">💡 정답 위 사진</option></select></div>
+            <div class="setting-row"><span class="setting-label">곡 선택:</span><select id="modal-practice-song" class="setting-select"></select></div>
+            <div class="setting-row"><span class="setting-label">연습 단계:</span><select id="modal-practice-stage" class="setting-select"><option value="note">1단계: 1음씩 연습</option><option value="1">2단계: 1마디씩 연습</option><option value="2">3단계: 2마디씩 연습</option><option value="4">4단계: 4마디씩</option><option value="all" selected>5단계: 전체 곡</option></select></div>
+            <div style="display: flex; justify-content: center; gap:12px; margin-top: 24px; flex-wrap:wrap;"><button class="action-btn" onclick="window.applyAndStartPractice('auto')" style="background-color: #2ecc71;">▶ 자동 연주(듣기)</button><button class="action-btn" onclick="window.applyAndStartPractice('interactive')" style="background-color: #3498DB;">🎯 따라 치기</button><button class="action-btn" onclick="window.closePracticeSettings()" style="background-color: #95a5a6;">닫기</button></div>
+        </div>
+    </div>
+
+    <!-- 2인 연주 설정 -->
+    <div id="together-settings-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="border: 4px solid #e67e22; max-width: 720px;">
+            <h3 class="font-display" style="color: #e67e22; margin-top: 0; margin-bottom: 22px; font-size: var(--fs-h3);">🤝 2인 함께 연주 설정</h3>
+            <div class="setting-row" style="background: #fff3e0; padding: 18px; border-radius: 15px; border: 3px dashed #f39c12;"><span class="setting-label" style="color: #d35400;">연주자 할당:</span><select id="together-p1-select" class="setting-select" style="border-color: #e74c3c; width: auto; font-weight:800;"></select><span style="font-weight: 800; font-size: 1.4rem; color: #555;">&</span><select id="together-p2-select" class="setting-select" style="border-color: #3498db; width: auto; font-weight:800;"></select></div>
+            <div class="setting-row"><span class="setting-label">곡 선택:</span><select id="modal-together-song" class="setting-select"></select></div>
+            <div class="setting-row"><span class="setting-label">표시 단위:</span><select id="modal-together-chunk" class="setting-select"><option value="1">1개씩만 보이고 교대</option><option value="2">2개씩 보이고 교대</option><option value="3">3개씩 보이고 교대</option><option value="4">4개씩 보이고 교대</option><option value="line">한 줄씩(마디) 보이고 교대</option><option value="all" selected>전체 악보 보며 교대</option></select></div>
+            <div style="display: flex; justify-content: center; gap:12px; margin-top: 28px; flex-wrap:wrap;"><button class="action-btn" onclick="window.applyTogetherSettings()" style="background-color: #e67e22; padding: 15px 40px;">▶ 적용 및 연주 시작</button><button class="action-btn" onclick="window.closeTogetherSettings()" style="background-color: #95a5a6;">취소</button></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update, get, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyBLs7v08fBQ8a1lv0-PWk_kWBnxy1xG6F8", authDomain: "handbell-class.firebaseapp.com", databaseURL: "https://handbell-class-default-rtdb.firebaseio.com", projectId: "handbell-class", storageBucket: "handbell-class.firebasestorage.app", messagingSenderId: "923483706226", appId: "1:923483706226:web:2d150a12c2c0307595c3eb" };
+        const app = initializeApp(firebaseConfig); const database = getDatabase(app);
+        window.db = database; window.dbRef = ref; window.dbSet = set; window.dbOnValue = onValue; window.dbUpdate = update; window.dbGet = get; window.dbOnDisconnect = onDisconnect;
+
+        // ═══════ 상수 ═══════
+        const MAX_ROOMS = 8;                // 교사 방 슬롯 개수 (5~10 사이에서 조절 가능)
+        const DEFAULT_PW = '0000';          // 기본 교실 비밀번호
+        const ADMIN_PIN = '9999';           // 프로그램 관리자 비밀번호 (원하는 값으로 수정)
+
+        // ═══════ 오디오 ═══════
+        let audioCtx, masterGain;
+        const frequencies = { 'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25 };
+        const noteNames = { 'C4':'도', 'D4':'레', 'E4':'미', 'F4':'파', 'G4':'솔', 'A4':'라', 'B4':'시', 'C5':'도' };
+        const notes = Object.keys(frequencies);
+
+        // ═══════ 수록곡 (전부 다장조, 도~높은도 8음 이내) ═══════
+        const songTitles = {
+            'airplane': '비행기', 'butterfly': '나비야', 'school': '학교종', 'star': '작은 별',
+            'bear': '곰 세 마리', 'rabbit': '산토끼', 'same': '똑같아요',
+            'joy': '환희의 송가', 'jingle': '징글벨', 'london': '런던 다리'
+        };
+        const songData = {
+            'airplane': [['E4','D4','C4','D4'],['E4','E4','E4'],['D4','D4','D4'],['E4','G4','G4'],['E4','D4','C4','D4'],['E4','E4','E4'],['D4','D4','E4','D4'],['C4']],
+            'butterfly': [['G4','E4','E4'],['F4','D4','D4'],['C4','D4','E4','F4'],['G4','G4','G4'],['G4','E4','E4'],['F4','D4','D4'],['C4','E4','G4','G4'],['E4','E4','E4']],
+            'school': [['G4','G4','A4','A4'],['G4','G4','E4'],['G4','G4','E4','E4'],['D4'],['G4','G4','A4','A4'],['G4','G4','E4'],['G4','E4','D4','E4'],['C4']],
+            'star': [['C4','C4','G4','G4'],['A4','A4','G4'],['F4','F4','E4','E4'],['D4','D4','C4'],['G4','G4','F4','F4'],['E4','E4','D4'],['G4','G4','F4','F4'],['E4','E4','D4'],['C4','C4','G4','G4'],['A4','A4','G4'],['F4','F4','E4','E4'],['D4','D4','C4']],
+            // 곰 세 마리: 도도도도도 미솔솔미도 / 솔솔미 솔솔미 도도도 / 솔솔미도 솔솔솔 ×2 / 솔솔미도 솔솔솔라솔 / 도(높)솔도(높)솔 미레도
+            'bear': [['C4','C4','C4','C4','C4'],['E4','G4','G4','E4','C4'],['G4','G4','E4'],['G4','G4','E4'],['C4','C4','C4'],['G4','G4','E4','C4'],['G4','G4','G4'],['G4','G4','E4','C4'],['G4','G4','G4'],['G4','G4','E4','C4'],['G4','G4','G4','A4','G4'],['C5','G4','C5','G4'],['E4','D4','C4']],
+            // 산토끼: 솔미미 솔미도 레미레 도미솔 / 도(높)솔도(높)솔 도(높)솔미 솔레파 미레도
+            'rabbit': [['G4','E4','E4'],['G4','E4','C4'],['D4','E4','D4'],['C4','E4','G4'],['C5','G4','C5','G4'],['C5','G4','E4'],['G4','D4','F4'],['E4','D4','C4']],
+            // 똑같아요: 도미솔 도미솔 라라라솔 / 파파파 미미미 레레레도 (2절 반복)
+            'same': [['C4','E4','G4'],['C4','E4','G4'],['A4','A4','A4','G4'],['F4','F4','F4'],['E4','E4','E4'],['D4','D4','D4','C4'],['C4','E4','G4'],['C4','E4','G4'],['A4','A4','A4','G4'],['F4','F4','F4'],['E4','E4','E4'],['D4','D4','D4','C4']],
+            // 환희의 송가 (베토벤): 미미파솔 솔파미레 도도레미 미레레 / 미미파솔 솔파미레 도도레미 레도도
+            'joy': [['E4','E4','F4','G4'],['G4','F4','E4','D4'],['C4','C4','D4','E4'],['E4','D4','D4'],['E4','E4','F4','G4'],['G4','F4','E4','D4'],['C4','C4','D4','E4'],['D4','C4','C4']],
+            // 징글벨 (후렴): 미미미 미미미 미솔도레미 / 파파파파 파미미미 미레레미 레솔 / (반복) ... 솔솔파레도
+            'jingle': [['E4','E4','E4'],['E4','E4','E4'],['E4','G4','C4','D4'],['E4'],['F4','F4','F4','F4'],['F4','E4','E4','E4'],['E4','D4','D4','E4'],['D4','G4'],['E4','E4','E4'],['E4','E4','E4'],['E4','G4','C4','D4'],['E4'],['F4','F4','F4','F4'],['F4','E4','E4','E4'],['G4','G4','F4','D4'],['C4']],
+            // 런던 다리: 솔라솔파 미파솔 레미파 미파솔 / 솔라솔파 미파솔 레솔미도
+            'london': [['G4','A4','G4','F4'],['E4','F4','G4'],['D4','E4','F4'],['E4','F4','G4'],['G4','A4','G4','F4'],['E4','F4','G4'],['D4','G4'],['E4','C4']]
+        };
+        function getFlatSong(key) { var arr = songData[key] || songData['airplane']; return arr.reduce(function(acc, val) { return acc.concat(val); }, []); }
+
+        // ═══════ 전역 상태 ═══════
+        window.currentMode = 'free'; window.myRole = null; window.studentPhotoBase64 = ''; window.currentStudents = {};
+        window.singleActiveSlot = 1;
+        window.roomId = null;               // 현재 접속한 교실 번호
+        window.roomInfo = null;             // {teacherName, password, teacherOnline}
+        window.globalVolumeMultiplier = 5.0; // 기본 500%
+        window.soundType = localStorage.getItem('hb_soundType') || 'piano';
+        let currentSingleModeConfig = 'free';
+
+        window.localStudents = {
+            1: { name: '1번 연주자', photo: '', hintMode: 'none', color: '#e74c3c' },
+            2: { name: '2번 연주자', photo: '', hintMode: 'none', color: '#3498db' },
+            3: { name: '3번 연주자', photo: '', hintMode: 'none', color: '#f1c40f' },
+            4: { name: '4번 연주자', photo: '', hintMode: 'none', color: '#2ecc71' },
+            5: { name: '5번 연주자', photo: '', hintMode: 'none', color: '#34495e' },
+            6: { name: '6번 연주자', photo: '', hintMode: 'none', color: '#9b59b6' }
+        };
+
+        let isAudioUnlocked = false; let sessionRef = null; let studentsRef = null; let infoRef = null;
+        let currentMultiState = { isPlaying: false, song: 'airplane', currentIndex: 0, roleSequence: [], bellVisibility: '8' };
+        let lastPlayedMultiIdx = -1;
+
+        // 방 경로 헬퍼
+        const R = (path) => window.dbRef(window.db, `rooms/${window.roomId}/${path}`);
+
+        // ═══════ 오디오 엔진 (tanh 새츄레이터 = 진짜 커지는 볼륨) ═══════
+        let saturator; let bellBuffer = null;
+        const BELL_SAMPLE_B64 = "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Wk1mV0uXllQUbd4dJTPCush7tovbL8ccjmjYTV7zKT4xSOsreR1xepCk/cqV8VfbHtYVEUXbbQre5fEn0R1jJlUAGoN8n6l8KgCA2cGVpxiR8H5dMMCPvftBAt2NtQokoHEbyd3BH7H6hUqw5+3K3l3z/Pgbs/pxj5z9pD3SGTFoxw1pXy1h0ozUyIWlGpef6tDJwRrGcsvM//s4xO6DDRCdFi30Z0mCDqKF3CEITSWHqpRzCHkqxaJC6lxg8KkBgdIhIJdNOooLCzRFzPwhV0cpoSKYoD40oQgqHszrta7EjhZzYaynNERUsWJBWssSIho6FRlWFRgSBkBDwm4iGgqFQFJBR//HgIkS/u8JkXWrIhICyQVSEsY9TEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//s4xOuDCewzHk5gqCGvmCFFww2pVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//s4xO8DjRV3BkxoZolsid3FrKEIVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"; // 실제 핸드벨 녹음 (MP3, 높은 도)
+        const BELL_SAMPLE_FREQ = 532.5;  // 내장된 실제 핸드벨 샘플의 기음 (높은 도)
+        function resumeAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    // ★ 라우드니스 엔진: 게인을 올리면 파형이 꽉 차게 눌리면서 체감 음량이 실제로 커짐
+                    //   (기존 컴프레서는 큰 소리를 도로 눌러버려 슬라이더 차이가 안 났음)
+                    saturator = audioCtx.createWaveShaper();
+                    const N = 2048, curve = new Float32Array(N);
+                    for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; curve[i] = Math.tanh(x * 1.5) / Math.tanh(1.5); }
+                    saturator.curve = curve; saturator.oversample = '2x';
+                    masterGain = audioCtx.createGain(); masterGain.gain.value = 0.98;
+                    saturator.connect(masterGain); masterGain.connect(audioCtx.destination);
+                    decodeBellSample();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                if (!isAudioUnlocked) { const b = audioCtx.createBuffer(1,1,22050); const s = audioCtx.createBufferSource(); s.buffer=b; s.connect(audioCtx.destination); s.start(0); isAudioUnlocked=true; }
+            } catch(e){}
+        }
+        function decodeBellSample() {
+            try {
+                const bin = atob(BELL_SAMPLE_B64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                audioCtx.decodeAudioData(bytes.buffer, buf => { bellBuffer = buf; }, () => {});
+            } catch(e) {}
+        }
+        ['pointerdown','touchstart','mousedown','keydown'].forEach(evt => document.addEventListener(evt, resumeAudio, {passive:true}));
+
+        // 🎹 건반음 (배음 파형 → 태블릿 스피커에서 크고 또렷하게)
+        function playPiano(note) {
+            const vol = window.globalVolumeMultiplier;
+            const t = audioCtx.currentTime;
+            const parts = [ {type:'triangle', ratio:1, g:0.9}, {type:'sine', ratio:2, g:0.35}, {type:'sine', ratio:3, g:0.18} ];
+            parts.forEach(p => {
+                const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                osc.type = p.type; osc.frequency.value = frequencies[note] * p.ratio;
+                osc.connect(g); g.connect(saturator);
+                const peak = Math.max(0.001, vol * p.g);
+                g.gain.setValueAtTime(peak, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+                osc.start(t); osc.stop(t + 1.5);
+            });
+        }
+
+        // 🔔 실제 핸드벨 소리: 내장된 진짜 핸드벨 녹음을 음마다 속도 조절로 재생
+        function playHandbell(note) {
+            const vol = window.globalVolumeMultiplier;
+            const t = audioCtx.currentTime;
+            if (bellBuffer) {
+                const src = audioCtx.createBufferSource();
+                src.buffer = bellBuffer;
+                src.playbackRate.value = frequencies[note] / BELL_SAMPLE_FREQ; // 낮은 음 = 느리게 = 낮고 길게 울림
+                const g = audioCtx.createGain();
+                g.gain.value = Math.max(0.001, vol);
+                src.connect(g); g.connect(saturator);
+                src.start(t);
+                return;
+            }
+            // (샘플 디코딩 전 잠깐 동안만) 배음 합성 대체음
+            const f = frequencies[note];
+            [ {r:1.0,g:1.0,d:3.2},{r:3.01,g:0.3,d:1.4},{r:4.97,g:0.12,d:0.8} ].forEach(p => {
+                const osc = audioCtx.createOscillator(); const gn = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.value = f * p.r;
+                osc.connect(gn); gn.connect(saturator);
+                gn.gain.setValueAtTime(Math.max(0.001, vol * p.g), t);
+                gn.gain.exponentialRampToValueAtTime(0.0001, t + p.d);
+                osc.start(t); osc.stop(t + p.d + 0.05);
+            });
+        }
+
+        // ═══════ 추가 악기 (외부 음원 파일 없이 합성 → 파일 크기 그대로, 와이파이 부담 없음) ═══════
+        // 공통: 배음(ratio) 여러 개를 각각 다른 길이로 감쇠시켜 악기 고유의 음색을 만든다
+        function synthPartials(f, parts, opt = {}) {
+            const vol = window.globalVolumeMultiplier;
+            const t = audioCtx.currentTime;
+            const atk = opt.attack || 0.004;
+            let dest = saturator;
+            if (opt.lowpass) { const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = opt.lowpass; lp.connect(saturator); dest = lp; }
+            parts.forEach(p => {
+                const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                osc.type = p.type || 'sine'; osc.frequency.value = f * p.r;
+                if (opt.vibrato) { const lfo = audioCtx.createOscillator(); const lg = audioCtx.createGain(); lfo.frequency.value = 5.2; lg.gain.value = f * p.r * 0.004; lfo.connect(lg); lg.connect(osc.frequency); lfo.start(t + 0.15); lfo.stop(t + p.d + 0.05); }
+                osc.connect(g); g.connect(dest);
+                const peak = Math.max(0.001, vol * p.g);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(peak, t + atk);
+                if (p.hold) g.gain.setValueAtTime(peak, t + p.hold);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + p.d);
+                osc.start(t); osc.stop(t + p.d + 0.05);
+            });
+            if (opt.click) strikeNoise(opt.click.freq, opt.click.g * vol, opt.click.d);
+        }
+        // 채(말렛)로 때리는 순간의 '딱' 소리 (아주 짧은 잡음)
+        let noiseBuf = null;
+        function strikeNoise(freq, gain, dur) {
+            if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+            const t = audioCtx.currentTime;
+            const src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+            const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.2;
+            const g = audioCtx.createGain(); g.gain.setValueAtTime(Math.max(0.001, gain), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(bp); bp.connect(g); g.connect(saturator); src.start(t); src.stop(t + dur + 0.02);
+        }
+        // 🌈 실로폰(교실용 철금): 한 옥타브 위, 금속 막대 특유의 비조화 배음(2.76·5.4배)
+        function playXylophone(note) {
+            const f = frequencies[note] * 2;
+            synthPartials(f, [ {r:1, g:0.9, d:1.6}, {r:2.76, g:0.28, d:0.6}, {r:5.40, g:0.12, d:0.25} ], { attack:0.002, click:{freq:f*3, g:0.12, d:0.03} });
+        }
+        // 🪵 마림바: 원래 음높이, 나무 막대의 따뜻하고 둥근 소리(4배 배음 + 고음 줄임)
+        function playMarimba(note) {
+            const f = frequencies[note];
+            synthPartials(f, [ {r:1, g:1.0, d:1.1}, {r:4, g:0.22, d:0.22}, {r:9.2, g:0.05, d:0.08} ], { attack:0.005, lowpass:2600, click:{freq:f*2, g:0.1, d:0.025} });
+        }
+        // ✨ 오르골: 두 옥타브 위, 맑고 작은 금속 빗살 소리
+        function playMusicBox(note) {
+            const f = frequencies[note] * 4;
+            synthPartials(f, [ {r:1, g:0.55, d:1.8}, {r:2, g:0.10, d:0.5}, {r:5.9, g:0.05, d:0.15} ], { attack:0.002 });
+        }
+        // 🎶 리코더: 한 옥타브 위(학교 소프라노 리코더 음역), 숨을 불어 길게 이어지는 소리
+        function playRecorder(note) {
+            const f = frequencies[note] * 2;
+            synthPartials(f, [ {r:1, type:'sine', g:0.75, hold:0.55, d:0.9}, {r:2, g:0.10, hold:0.55, d:0.85}, {r:3, g:0.07, hold:0.55, d:0.8} ], { attack:0.045, lowpass:3200, vibrato:true, click:{freq:f*1.5, g:0.05, d:0.06} });
+        }
+
+        const SOUND_PLAYERS = { piano: playPiano, bell: playHandbell, xylo: playXylophone, marimba: playMarimba, musicbox: playMusicBox, recorder: playRecorder };
+        if (!SOUND_PLAYERS[window.soundType]) window.soundType = 'piano'; // 예전에 저장된 값이 없거나 잘못된 경우
+
+        window.playSound = function(note, highlight=true, mute=false) {
+            if(!mute){ resumeAudio(); if(!audioCtx || !frequencies[note]) return;
+            (SOUND_PLAYERS[window.soundType] || playPiano)(note); }
+            if(highlight){ const bell = document.getElementById(`bell-${note}`); if(bell){ bell.classList.add('playing'); setTimeout(()=>bell.classList.remove('playing'),300); } }
+        };
+
+        function refreshSoundButtons() {
+            document.querySelectorAll('.sound-toggle button[data-snd]').forEach(b => b.classList.toggle('on', b.dataset.snd === window.soundType));
+            document.body.dataset.inst = window.soundType; // 악기에 따라 건반 모양이 바뀜 (CSS)
+        }
+        window.setSoundType = function(type) {
+            if (!SOUND_PLAYERS[type]) type = 'piano';
+            window.soundType = type; try { localStorage.setItem('hb_soundType', type); } catch(e) {}
+            refreshSoundButtons();
+            window.playSound('G4', false); // 미리듣기
+        };
+
+        window.updateVolumeDisplay = function(val) {
+            window.globalVolumeMultiplier = val / 100; // 100%=1.0 ~ 1000%=10.0 (새츄레이터가 찢어짐 방지 + 체감 음량 극대화)
+            document.getElementById('volume-value').innerText = val + '%';
+        };
+
+        // ═══════ 건반 생성 ═══════
+        function createBells() {
+            const container = document.getElementById('bells'); container.innerHTML = '';
+            notes.forEach(note => {
+                const b = document.createElement('div'); b.className = `bell ${note.toLowerCase()}`; b.id = `bell-${note}`; b.innerHTML = `<span>${noteNames[note]}</span>`;
+                const fire = (e) => { if(e&&e.cancelable) e.preventDefault(); window.handleBellClick(note); };
+                if (window.PointerEvent) b.addEventListener('pointerdown', fire); else { let t=false; b.addEventListener('touchstart', (e)=>{t=true;fire(e);},{passive:false}); b.addEventListener('mousedown', (e)=>{if(t){t=false;return;}fire(e);}); }
+                container.appendChild(b);
+            });
+        }
+        createBells();
+
+        // ═══════ 힌트 화살표 ═══════
+        window.drawArrow = function(startEl, endEl) {
+            const svg = document.getElementById('hint-svg-overlay'); const path = document.getElementById('hint-arrow-path');
+            if(!startEl || !endEl) { svg.style.display = 'none'; return; }
+            const sRect = startEl.getBoundingClientRect(); const eRect = endEl.getBoundingClientRect();
+            const startX = sRect.left + sRect.width/2; const startY = sRect.bottom;
+            const endX = eRect.left + eRect.width/2; const endY = eRect.top;
+            const curve = `M ${startX} ${startY} C ${startX} ${(startY+endY)/2}, ${endX} ${(startY+endY)/2}, ${endX} ${endY - 15}`;
+            path.setAttribute('d', curve); svg.style.display = 'block';
+        };
+        window.hideArrow = function() { document.getElementById('hint-svg-overlay').style.display = 'none'; };
+
+        // ═══════ 모드 전환 ═══════
+        window.setMode = function(mode) {
+            window.currentMode = mode; window.hideArrow();
+            document.body.classList.toggle('no-bells', window.myRole === 0 && (mode === 'dashboard' || mode === 'options' || mode === 'multi'));
+            document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('active'); const oc = btn.getAttribute('onclick') || ''; if(oc.indexOf(`'${mode}'`) !== -1) btn.classList.add('active'); });
+            document.querySelectorAll('.control-panel').forEach(p => p.classList.add('hidden'));
+            const panel = document.getElementById(`panel-${mode}`); if(panel) panel.classList.remove('hidden');
+            document.querySelectorAll('.bell').forEach(b => { b.classList.remove('multi-bell-hidden', 'practice-active-note'); b.innerHTML = `<span>${noteNames[b.id.split('-')[1]]}</span>`; });
+            if (mode !== 'free') { const fp = document.getElementById('free-play-display'); if(fp) fp.innerHTML = ''; }
+            makerPlayMode = false;
+            const ms = document.getElementById('maker-status'); if(ms) ms.classList.add('hidden');
+            if (window.myRole !== null && window.myRole > 0 && mode !== 'multi') { document.getElementById('main-tabs').style.display='none'; window.setMode('multi'); return; }
+            if (window.myRole === -1 && mode === 'multi') { alert("자유 이용자는 실시간 합주에 참여할 수 없습니다."); window.setMode('free'); return; }
+            if (mode === 'options' && window.myRole === 0) window.renderOptionsPanel();
+            if (mode === 'multi') {
+                const tc = document.getElementById('multi-teacher-controls');
+                if(tc) { if(window.myRole===0) tc.classList.remove('hidden'); else tc.classList.add('hidden'); }
+                window.updateMultiplayerUI();
+            }
+        };
+
+        // ═══════ 입장 화면 전환 ═══════
+        window.backToEntrySelection = function() {
+            ['entry-teacher-form','entry-student-room','entry-student-form'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('entry-selection').style.display = 'block';
+        };
+        window.showTeacherForm = function() {
+            document.getElementById('entry-selection').style.display = 'none';
+            document.getElementById('entry-teacher-form').classList.remove('hidden');
+        };
+        window.showStudentForm = function() {
+            document.getElementById('entry-selection').style.display = 'none';
+            document.getElementById('entry-student-room').classList.remove('hidden');
+            window.refreshRoomList();
+        };
+
+        // ═══════ 교사 방 시스템 ═══════
+        window.enterAsTeacher = function() {
+            const name = document.getElementById('teacher-name-input').value.trim();
+            let pw = document.getElementById('teacher-pw-input').value.trim() || DEFAULT_PW;
+            if (!name) { alert("선생님 이름을 입력해주세요."); return; }
+            window.dbGet(window.dbRef(window.db, 'rooms')).then(snap => {
+                const rooms = snap.val() || {};
+                let foundId = null, emptyId = null;
+                for (let i = 1; i <= MAX_ROOMS; i++) {
+                    const r = rooms[i];
+                    if (r && r.info && r.info.teacherName === name) { foundId = i; break; }
+                    if ((!r || !r.info) && !emptyId) emptyId = i;
+                }
+                if (foundId) {
+                    // 기존 방 재입장 → 비밀번호 확인
+                    if (rooms[foundId].info.password !== pw) { alert("비밀번호가 일치하지 않습니다.\n(관리자에게 초기화를 요청할 수 있습니다)"); return; }
+                    window.roomId = foundId;
+                    window.dbUpdate(R('info'), { teacherOnline: true });
+                } else {
+                    if (!emptyId) { alert(`교실이 가득 찼습니다. (최대 ${MAX_ROOMS}개)\n관리자에게 사용하지 않는 방 삭제를 요청하세요.`); return; }
+                    window.roomId = emptyId;
+                    window.dbSet(R('info'), { teacherName: name, password: pw, teacherOnline: true, createdAt: Date.now() });
+                }
+                window.dbOnDisconnect(R('info/teacherOnline')).set(false);
+                window.myRole = 0;
+                document.getElementById('entry-screen').style.display = 'none';
+                document.getElementById('main-app').classList.remove('hidden');
+                const chip = document.getElementById('room-name-chip'); chip.innerText = `🏫 ${name} 선생님 교실 (방 ${window.roomId})`; chip.classList.remove('hidden');
+                initRoomListeners();
+                window.setMode('dashboard');
+            }).catch(err => {
+                alert("❌ 교실 접속 실패\n\n원인: " + (err && err.message ? err.message : err) +
+                    "\n\n'permission_denied'(권한 거부)라면 Firebase 콘솔 → Realtime Database → 규칙에서 'rooms' 경로에 읽기/쓰기를 허용해야 합니다.");
+            });
+        };
+
+        window.changeRoomPassword = function() {
+            const npw = prompt("새 교실 비밀번호를 입력하세요 (숫자 권장):", window.roomInfo ? window.roomInfo.password : DEFAULT_PW);
+            if (npw === null) return;
+            const clean = npw.trim();
+            if (!clean) { alert("비밀번호는 비워둘 수 없습니다."); return; }
+            window.dbUpdate(R('info'), { password: clean }).then(() => alert("비밀번호가 변경되었습니다."));
+        };
+
+        window.teacherLogout = function() {
+            if (!confirm("로그아웃 하시겠습니까?\n(교실 정보와 비밀번호는 유지되며, 같은 이름으로 다시 입장할 수 있습니다)")) return;
+            window.dbUpdate(R('info'), { teacherOnline: false }).then(() => location.reload());
+        };
+
+        window.resetAllStudents = function() {
+            if (!confirm("모든 학생 접속을 초기화할까요?")) return;
+            window.dbSet(R('students'), null);
+        };
+
+        // ═══════ 학생: 방 목록 → 비번 → 프로필 ═══════
+        window.refreshRoomList = function() {
+            const sel = document.getElementById('room-list-select'); sel.innerHTML = '<option value="">교실 목록 불러오는 중...</option>';
+            return window.dbGet(window.dbRef(window.db, 'rooms')).then(snap => {
+                const rooms = snap.val() || {}; sel.innerHTML = '';
+                let count = 0;
+                for (let i = 1; i <= MAX_ROOMS; i++) {
+                    const r = rooms[i];
+                    if (r && r.info && r.info.teacherName) {
+                        const on = r.info.teacherOnline ? '🟢' : '⚪';
+                        sel.add(new Option(`${on} ${r.info.teacherName} 선생님 교실 (방 ${i})`, i));
+                        count++;
+                    }
+                }
+                if (count === 0) { sel.add(new Option("아직 열린 교실이 없습니다", "")); sel.disabled = true; }
+                else sel.disabled = false;
+            }).catch(err => {
+                sel.innerHTML = ''; sel.add(new Option("⚠ 교실 목록을 불러올 수 없습니다", "")); sel.disabled = true;
+                alert("❌ 교실 목록 불러오기 실패\n\n원인: " + (err && err.message ? err.message : err) +
+                    "\n\n'permission_denied'라면 Firebase 규칙에서 'rooms' 경로를 허용해야 합니다.");
+            });
+        };
+
+        window.verifyRoomPassword = function() {
+            const rid = document.getElementById('room-list-select').value;
+            const pw = document.getElementById('student-room-pw').value.trim();
+            if (!rid) { alert("교실을 선택해주세요."); return; }
+            window.dbGet(window.dbRef(window.db, `rooms/${rid}/info`)).then(snap => {
+                const info = snap.val();
+                if (!info) { alert("교실 정보를 찾을 수 없습니다."); return; }
+                if (info.password !== pw) { alert("비밀번호가 틀렸습니다."); return; }
+                window.roomId = parseInt(rid);
+                document.getElementById('entry-student-room').classList.add('hidden');
+                document.getElementById('entry-student-form').classList.remove('hidden');
+                document.getElementById('student-form-room-title').innerText = `🧑‍🎓 ${info.teacherName} 선생님 교실`;
+                // 슬롯 목록을 위해 학생 데이터 구독 시작
+                initRoomListeners();
+            }).catch(err => alert("❌ 교실 확인 실패: " + (err && err.message ? err.message : err)));
+        };
+
+        window.updateEntrySlotUI = function() {
+            const sel = document.getElementById('entry-slot-select'); if(!sel) return;
+            sel.innerHTML = ''; let c = 0;
+            for (let i = 1; i <= 6; i++) { const st = window.currentStudents[i]; if (!st || !st.name) { sel.add(new Option(`[빈자리] ${i}번`, i)); c++; } }
+            if (c === 0) { sel.add(new Option("자리 없음", "")); sel.disabled = true; } else sel.disabled = false;
+        };
+
+        window.joinAsStudent = function() {
+            const slot = document.getElementById('entry-slot-select').value, name = document.getElementById('entry-name').value.trim();
+            if (!slot || (window.currentStudents[slot] && window.currentStudents[slot].name)) { alert("자리를 다시 선택해주세요."); return; }
+            window.dbUpdate(R(`students/${slot}`), { name: name || `학생${slot}`, photo: window.studentPhotoBase64, status: 'waiting', hintMode: 'none', sheetMode: 'one' }).then(() => {
+                window.myRole = parseInt(slot); // 저장 완료 후 역할 확정 (입장 직후 튕김 방지)
+                document.getElementById('entry-screen').style.display = 'none';
+                document.getElementById('main-app').classList.remove('hidden');
+                document.getElementById('main-tabs').style.display = 'none';
+                window.setMode('multi');
+                window.checkMyStatus();
+                enableStudentLock(); // 🔒 키오스크 잠금 시작
+            }).catch(err => alert("❌ 입장 실패: " + (err && err.message ? err.message : err)));
+        };
+
+        // ═══════ 🔒 학생 키오스크 잠금 ═══════
+        let lockActive = false; let pinBuffer = '';
+        function enableStudentLock() {
+            lockActive = true;
+            document.getElementById('lock-btn').classList.remove('hidden');
+            // 전체화면 진입 (입장 버튼 클릭 = 사용자 제스처)
+            try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el); } catch(e) {}
+            // 뒤로가기 차단
+            history.pushState(null, '', location.href);
+            window.addEventListener('popstate', () => { if (lockActive) { history.pushState(null, '', location.href); window.openPinPad(); } });
+        }
+        window.openPinPad = function() { pinBuffer = ''; renderPinDots(); document.getElementById('pin-modal').classList.remove('hidden'); };
+        window.pinClose = function() { document.getElementById('pin-modal').classList.add('hidden'); };
+        window.pinClear = function() { pinBuffer = ''; renderPinDots(); };
+        function renderPinDots() {
+            const box = document.getElementById('pin-dots'); box.innerHTML = '';
+            const len = Math.max(4, (window.roomInfo && window.roomInfo.password ? window.roomInfo.password.length : 4));
+            for (let i = 0; i < len; i++) box.innerHTML += `<div class="pin-dot ${i < pinBuffer.length ? 'fill' : ''}"></div>`;
+        }
+        window.pinPress = function(d) {
+            const target = (window.roomInfo && window.roomInfo.password) ? window.roomInfo.password : DEFAULT_PW;
+            pinBuffer += d; renderPinDots();
+            if (pinBuffer.length >= target.length) {
+                if (pinBuffer === target) {
+                    lockActive = false;
+                    try { (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); } catch(e) {}
+                    // 내 자리 비우고 나가기
+                    if (window.myRole > 0) window.dbSet(R(`students/${window.myRole}`), null).finally(() => location.reload());
+                    else location.reload();
+                } else { pinBuffer = ''; renderPinDots(); document.getElementById('pin-modal').querySelector('.modal-box').classList.add('error-shake'); setTimeout(()=>document.getElementById('pin-modal').querySelector('.modal-box').classList.remove('error-shake'), 400); }
+            }
+        };
+
+        // ═══════ ⚙ 프로그램 관리자 ═══════
+        window.openAdminLogin = function() {
+            const pin = prompt("관리자 비밀번호를 입력하세요:");
+            if (pin === null) return;
+            if (pin !== ADMIN_PIN) { alert("비밀번호가 틀렸습니다."); return; }
+            document.getElementById('admin-modal').classList.remove('hidden');
+            window.renderAdminList();
+        };
+        window.closeAdmin = function() { document.getElementById('admin-modal').classList.add('hidden'); };
+        window.renderAdminList = function() {
+            const box = document.getElementById('admin-room-list'); box.innerHTML = '불러오는 중...';
+            window.dbGet(window.dbRef(window.db, 'rooms')).then(snap => {
+                const rooms = snap.val() || {}; box.innerHTML = '';
+                let any = false;
+                for (let i = 1; i <= MAX_ROOMS; i++) {
+                    const r = rooms[i];
+                    if (r && r.info && r.info.teacherName) {
+                        any = true;
+                        const on = r.info.teacherOnline ? '🟢 접속중' : '⚪ 오프라인';
+                        const stCount = r.students ? Object.keys(r.students).length : 0;
+                        box.innerHTML += `<div class="admin-room-row">
+                            <span class="rname">방 ${i} · ${r.info.teacherName} 선생님 <small style="color:#888;">(${on} · 학생 ${stCount}명 · 비번 ${r.info.password})</small></span>
+                            <span>
+                                <button class="mini-btn" style="background:#f39c12;" onclick="window.adminResetPw(${i})">🔑 비번 0000 초기화</button>
+                                <button class="mini-btn" style="background:#e74c3c;" onclick="window.adminDeleteRoom(${i})">🗑 방 삭제</button>
+                            </span>
+                        </div>`;
+                    } else {
+                        box.innerHTML += `<div class="admin-room-row"><span class="rname" style="color:#aab;">방 ${i} · (빈 방)</span></div>`;
+                    }
+                }
+                if (!any) box.innerHTML += '<p style="color:#888; font-weight:600;">생성된 교실이 없습니다.</p>';
+            });
+        };
+        window.adminResetPw = function(rid) {
+            if (!confirm(`방 ${rid}의 비밀번호를 0000으로 초기화할까요?`)) return;
+            window.dbUpdate(window.dbRef(window.db, `rooms/${rid}/info`), { password: DEFAULT_PW }).then(window.renderAdminList);
+        };
+        window.adminDeleteRoom = function(rid) {
+            if (!confirm(`방 ${rid}을 완전히 삭제할까요?\n(접속 중인 학생은 모두 튕겨나갑니다)`)) return;
+            window.dbSet(window.dbRef(window.db, `rooms/${rid}`), null).then(window.renderAdminList);
+        };
+
+        // ═══════ 자유 이용자 (로컬) ═══════
+        window.enterAsFreeUser = function() {
+            window.myRole = -1; window.currentStudents = window.localStudents;
+            document.getElementById('entry-screen').style.display = 'none';
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('tab-dashboard').style.display = 'none';
+            document.getElementById('tab-multi').style.display = 'none'; document.getElementById('tab-options').style.display = 'none';
+            document.getElementById('tab-free-reg').classList.remove('hidden');
+            window.setMode('free');
+        };
+
+        window.openFreeUserRegistration = function() { document.getElementById('free-user-reg-modal').classList.remove('hidden'); window.loadFreeUserSlot(); };
+        window.closeFreeUserReg = function() { document.getElementById('free-user-reg-modal').classList.add('hidden'); };
+        window.handleFreeUserFile = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                let fname = file.name; let ni = document.getElementById('free-user-name'); if(!ni.value) ni.value = fname.substring(0, fname.lastIndexOf('.')) || fname;
+                const reader = new FileReader();
+                reader.onload = function(e) { window.localFreeUserPhoto = e.target.result; document.getElementById('free-user-photo-preview').src = window.localFreeUserPhoto; document.getElementById('free-user-photo-preview').classList.remove('hidden'); document.getElementById('free-user-photo-placeholder').style.display = 'none'; };
+                reader.readAsDataURL(file);
+            }
+        };
+        window.loadFreeUserSlot = function() {
+            const slot = document.getElementById('free-reg-slot').value; const data = window.localStudents[slot];
+            document.getElementById('free-user-name').value = data.name.includes('연주자') ? '' : data.name;
+            document.getElementById('free-user-hint-select').value = data.hintMode;
+            if(data.photo) { document.getElementById('free-user-photo-preview').src = data.photo; document.getElementById('free-user-photo-preview').classList.remove('hidden'); document.getElementById('free-user-photo-placeholder').style.display = 'none'; }
+            else { document.getElementById('free-user-photo-preview').classList.add('hidden'); document.getElementById('free-user-photo-placeholder').style.display = 'flex'; }
+            window.localFreeUserPhoto = data.photo;
+        };
+        window.saveFreeUser = function() {
+            const slot = document.getElementById('free-reg-slot').value;
+            window.localStudents[slot].name = document.getElementById('free-user-name').value || `${slot}번 연주자`;
+            window.localStudents[slot].photo = window.localFreeUserPhoto || '';
+            window.localStudents[slot].hintMode = document.getElementById('free-user-hint-select').value;
+            alert(`${slot}번 정보 저장 완료`); window.closeFreeUserReg(); window.updateLocalHint();
+        };
+
+        // ═══════ 공통: 연주자 선택 ═══════
+        window.populatePlayerSelect = function(selectId) {
+            const sel = document.getElementById(selectId); sel.innerHTML = '';
+            for(let i=1; i<=6; i++) {
+                const st = window.currentStudents[i];
+                let nm = `${i}번 연주자`; if(st && st.name) nm = `${i}번: ${st.name}`;
+                sel.add(new Option(nm, i));
+            }
+            sel.value = window.singleActiveSlot || 1;
+        }
+
+        window.openSingleSettings = function(mode) {
+            currentSingleModeConfig = mode;
+            let title = '⚙️ 설정'; if(mode==='free') title = '🎹 자유 연주 설정'; if(mode==='game') title = '🎮 게임 설정'; if(mode==='maker') title = '🎵 악보 만들기 설정';
+            document.getElementById('single-settings-title').innerText = title;
+            window.populatePlayerSelect('single-player-select'); window.updateSingleModalHint();
+            if(mode === 'game' || mode === 'maker') { document.getElementById('single-hint-control').classList.remove('hidden'); document.getElementById('single-hint-control').style.display = 'flex'; }
+            else { document.getElementById('single-hint-control').classList.add('hidden'); document.getElementById('single-hint-control').style.display = 'none'; }
+            if(mode==='maker') { document.getElementById('maker-extra-controls').classList.remove('hidden'); document.getElementById('maker-extra-controls').style.display = 'flex'; }
+            else { document.getElementById('maker-extra-controls').classList.add('hidden'); document.getElementById('maker-extra-controls').style.display = 'none'; }
+            document.getElementById('single-settings-modal').classList.remove('hidden');
+        };
+
+        window.updateSingleModalHint = function() {
+            const slot = document.getElementById('single-player-select').value; const myInfo = window.currentStudents[slot] || {hintMode:'none'};
+            document.getElementById('modal-single-hint').value = myInfo.hintMode || 'none';
+        };
+
+        window.applySingleSettings = function() {
+            window.singleActiveSlot = document.getElementById('single-player-select').value;
+            const hintVal = document.getElementById('modal-single-hint').value;
+            if(currentSingleModeConfig === 'game' || currentSingleModeConfig === 'maker') {
+                if(window.myRole === -1) window.localStudents[window.singleActiveSlot].hintMode = hintVal;
+                else if(window.roomId) window.dbUpdate(R(`students/${window.singleActiveSlot}`), { hintMode: hintVal });
+            }
+            document.getElementById('single-settings-modal').classList.add('hidden'); window.updateLocalHint();
+        };
+
+        // ═══════ 소리 맞추기 & 악보 만들기 ═══════
+        let gameTarget = '';
+        window.startGameMode = function() { gameTarget = notes[Math.floor(Math.random()*notes.length)]; window.playSound(gameTarget, false); document.getElementById('game-status').innerText="들리는 소리의 건반을 누르세요!"; document.getElementById('btn-replay-game').style.display='inline-block'; window.updateLocalHint();};
+        window.replayGameNote = function() { if(gameTarget) window.playSound(gameTarget, false); };
+
+        let makerSheet = []; let makerPlayMode = false; let makerPlayIdx = 0;
+        window.openMakerSettings = function() { window.openSingleSettings('maker'); };
+        window.clearMakerSheet = function() { makerSheet=[]; makerPlayMode = false; makerPlayIdx = 0; window.hideArrow(); document.getElementById('maker-sheet').innerHTML=''; document.getElementById('maker-status').classList.add('hidden'); document.getElementById('single-settings-modal').classList.add('hidden'); };
+        window.playMakerSheet = function() { document.getElementById('single-settings-modal').classList.add('hidden'); let i=0; function p(){ if(i>=makerSheet.length)return; window.playSound(makerSheet[i]); i++; setTimeout(p, 500); } p(); };
+        window.startMakerInteractive = function() { if(makerSheet.length === 0) { alert("건반을 눌러 악보를 먼저 만드세요!"); return; } window.applySingleSettings(); document.getElementById('maker-status').classList.remove('hidden'); makerPlayMode = true; makerPlayIdx = 0; window.renderMakerInteractiveSheet(); };
+        window.renderMakerInteractiveSheet = function() {
+            const cont = document.getElementById('maker-sheet'); cont.innerHTML = '';
+            makerSheet.forEach((n, i) => {
+                const col = document.createElement('div'); col.className = 'note-col';
+                col.innerHTML = `<span class="note-badge ${n.toLowerCase()}" id="maker-target-n-${i}">${noteNames[n]}</span><span class="note-empty" id="maker-played-n-${i}"></span>`;
+                cont.appendChild(col);
+            });
+            document.getElementById(`maker-target-n-0`).classList.add('practice-active-note'); window.updateLocalHint();
+        };
+
+        // ═══════ 지정곡 연습 ═══════
+        let pracOriginalMeasures = []; let pracFlatSong = []; let pracStage = 'all'; let pracCurrentBlock = 0; let pracCurrentNotes = []; let pracIdx = 0; let pracMode = false;
+        window.openPracticeSettings = function() { window.populatePlayerSelect('practice-player-select'); window.updatePracticeModalHint(); document.getElementById('practice-settings-modal').classList.remove('hidden'); };
+        window.updatePracticeModalHint = function() { const slot = document.getElementById('practice-player-select').value; const myInfo = window.currentStudents[slot] || {hintMode:'none'}; document.getElementById('modal-practice-hint').value = myInfo.hintMode || 'none'; };
+        window.closePracticeSettings = function() { document.getElementById('practice-settings-modal').classList.add('hidden'); };
+        window.applyAndStartPractice = function(mode) {
+            window.singleActiveSlot = document.getElementById('practice-player-select').value;
+            const hintVal = document.getElementById('modal-practice-hint').value;
+            if(window.myRole === -1) window.localStudents[window.singleActiveSlot].hintMode = hintVal;
+            else if(window.roomId) window.dbUpdate(R(`students/${window.singleActiveSlot}`), { hintMode: hintVal });
+            window.closePracticeSettings(); window.loadPracticeSong();
+            if(mode === 'auto') window.startPracticeAuto(); else window.startPracticeInteractive();
+        };
+        window.loadPracticeSong = function() {
+            const k = document.getElementById('modal-practice-song').value || 'airplane'; pracStage = document.getElementById('modal-practice-stage').value || 'all';
+            pracOriginalMeasures = songData[k]; pracFlatSong = getFlatSong(k); pracCurrentBlock = 0; pracMode = false; window.hideArrow();
+        };
+        window.renderPracticeSheet = function(isPreview = false, isInteractive = false) {
+            const cont = document.getElementById('practice-sheet'); cont.innerHTML = ''; pracCurrentNotes = [];
+            if (pracStage === 'note') {
+                const n = isPreview ? pracFlatSong[0] : pracFlatSong[pracCurrentBlock];
+                if (n) { pracCurrentNotes.push(n); if (isInteractive) cont.innerHTML = `<div class="note-col"><span class="note-badge ${n.toLowerCase()} together-large-note" id="prac-target-n-0">${noteNames[n]}</span><span class="note-empty together-large-note" id="prac-played-n-0"></span></div>`; else cont.innerHTML = `<span class="note-badge ${n.toLowerCase()} together-large-note" id="prac-n-0">${noteNames[n]}</span>`; }
+            } else {
+                let startM = 0, endM = pracOriginalMeasures.length, globalNoteIdx = 0;
+                if (!isPreview && pracStage !== 'all') { const chunk = parseInt(pracStage); startM = pracCurrentBlock; endM = Math.min(pracCurrentBlock + chunk, pracOriginalMeasures.length); }
+                for (let m = startM; m < endM; m++) {
+                    pracOriginalMeasures[m].forEach(n => {
+                        pracCurrentNotes.push(n);
+                        if (isInteractive) cont.innerHTML += `<div class="note-col"><span class="note-badge ${n.toLowerCase()}" id="prac-target-n-${globalNoteIdx}">${noteNames[n]}</span><span class="note-empty" id="prac-played-n-${globalNoteIdx}"></span></div>`;
+                        else cont.innerHTML += `<span class="note-badge ${n.toLowerCase()}" id="prac-n-${globalNoteIdx}">${noteNames[n]}</span>`;
+                        globalNoteIdx++;
+                    });
+                    if (m < endM - 1) cont.innerHTML += `<div class="measure-divider"></div>`;
+                }
+            }
+            if (pracMode && pracCurrentNotes.length > 0) { document.getElementById(`prac-target-n-0`).classList.add('practice-active-note'); window.updateLocalHint(); }
+        };
+        window.startPracticeAuto = function() { pracMode = false; window.hideArrow(); window.renderPracticeSheet(false, false); document.getElementById('practice-status').innerText = "🎧 자동 연주 듣는 중..."; let i=0; function p(){ if(i>=pracCurrentNotes.length)return; window.playSound(pracCurrentNotes[i]); const el = document.getElementById(`prac-n-${i}`); if(el){ el.classList.add('practice-active-note'); setTimeout(()=>{el.classList.remove('practice-active-note'); i++; p();}, 500); } } p(); };
+        window.startPracticeInteractive = function() { if(!pracMode && pracStage === 'all') pracCurrentBlock = 0; pracMode = true; pracIdx = 0; window.renderPracticeSheet(false, true); document.getElementById('practice-status').innerText = "🎯 빛나는 목표 건반을 누르세요!"; };
+
+        // ═══════ 2인 연주 ═══════
+        let togSong = [], togIdx = 0, togMode = false, togAssign = [], togChunk = 'all';
+        window.openTogetherSettings = function() {
+            const p1Sel = document.getElementById('together-p1-select'), p2Sel = document.getElementById('together-p2-select');
+            p1Sel.innerHTML = ''; p2Sel.innerHTML = '';
+            for(let i=1; i<=6; i++) { const st = window.currentStudents[i]; let nm = (st && st.name) ? `${i}번: ${st.name}` : `${i}번 연주자`; p1Sel.add(new Option(nm, i)); p2Sel.add(new Option(nm, i)); }
+            p1Sel.selectedIndex = 0; p2Sel.selectedIndex = 1; document.getElementById('together-settings-modal').classList.remove('hidden');
+        };
+        window.applyTogetherSettings = function() { window.closeTogetherSettings(); document.getElementById('together-status').innerText = "연주 시작!"; window.startTogetherMode(); };
+        window.closeTogetherSettings = function() { document.getElementById('together-settings-modal').classList.add('hidden'); };
+        window.startTogetherMode = function() {
+            const song = document.getElementById('modal-together-song').value, p1Id = document.getElementById('together-p1-select').value, p2Id = document.getElementById('together-p2-select').value;
+            togChunk = document.getElementById('modal-together-chunk').value;
+            let p1 = Object.assign({name:'학생1'}, window.currentStudents[p1Id]), p2 = Object.assign({name:'학생2'}, window.currentStudents[p2Id]); p1.color = '#3498db'; p2.color = '#e74c3c';
+            togSong = getFlatSong(song); togIdx = 0; togMode = true; togAssign = []; window.togLineMap = [];
+            if (togChunk === 'line') {
+                let cur = 1, gIdx = 0; songData[song].forEach((m, mI) => { m.forEach(n => { togAssign.push(cur === 1 ? p1 : p2); window.togLineMap[gIdx++] = mI; }); cur = cur === 1 ? 2 : 1; });
+            } else {
+                let cN = parseInt(togChunk) || 1, cur = 1, cnt = 0;
+                togSong.forEach(n => { togAssign.push(cur === 1 ? p1 : p2); cnt++; if(cnt >= cN) { cur = cur === 1 ? 2 : 1; cnt = 0; } });
+            }
+            window.renderTogetherSheet();
+        };
+        window.renderTogetherSheet = function() {
+            const cont = document.getElementById('together-sheet'); cont.innerHTML = '';
+            togSong.forEach((n, i) => {
+                const pr = togAssign[i], wr = document.createElement('div'); wr.className = 'note-with-avatar'; wr.id = `tog-wrap-${i}`;
+                if (togChunk === 'line') { if (window.togLineMap[i] !== window.togLineMap[togIdx]) wr.style.display = 'none'; }
+                else if (togChunk !== 'all') { if (Math.floor(i / parseInt(togChunk)) !== Math.floor(togIdx / parseInt(togChunk))) wr.style.display = 'none'; }
+                const ph = pr.photo ? `<img src="${pr.photo}" class="tiny-avatar" id="tog-ava-${i}" style="border-color:${pr.color}">` : `<div class="tiny-avatar" id="tog-ava-${i}" style="background:#eee;border-color:${pr.color}">👤</div>`;
+                wr.innerHTML = `${ph}<span class="note-badge ${n.toLowerCase()} together-large-note" id="tog-n-${i}">${noteNames[n]}</span>`;
+                cont.appendChild(wr);
+            });
+            if (togIdx < togSong.length) { document.getElementById(`tog-n-${togIdx}`).classList.add('practice-active-note'); document.getElementById(`tog-ava-${togIdx}`).classList.add('active-tiny-avatar'); window.updateLocalHint(); }
+        };
+
+        // ═══════ 힌트 시스템 ═══════
+        window.updateLocalHint = function() {
+            let cNote = '', info = null, targetId = '';
+            if (window.currentMode === 'game' && gameTarget) { cNote = gameTarget; info = window.currentStudents[window.singleActiveSlot]; }
+            else if(window.currentMode === 'maker' && makerPlayMode) { cNote = makerSheet[makerPlayIdx]; info = window.currentStudents[window.singleActiveSlot]; targetId = `maker-target-n-${makerPlayIdx}`; }
+            else if(window.currentMode === 'practice' && pracMode) { cNote = pracCurrentNotes[pracIdx]; info = window.currentStudents[window.singleActiveSlot]; targetId = `prac-target-n-${pracIdx}`; }
+            else if(window.currentMode === 'together' && togMode) { cNote = togSong[togIdx]; info = togAssign[togIdx]; targetId = `tog-n-${togIdx}`; }
+            if (cNote) {
+                const hm = info ? info.hintMode : 'none';
+                document.querySelectorAll('.bell').forEach(b => {
+                    const bn = b.id.split('-')[1]; b.classList.remove('practice-active-note'); if(bn) b.innerHTML = `<span>${noteNames[bn]}</span>`;
+                    if(bn === cNote) {
+                        if(hm === 'arrow') { b.classList.add('practice-active-note'); if(targetId) setTimeout(()=>window.drawArrow(document.getElementById(targetId), b), 50); }
+                        else if(hm === 'avatar') { const ava = info.photo ? `<img src="${info.photo}" style="width:45px;height:45px;border-radius:50%;border:4px solid white;animation:bounce 1s infinite;">` : `<div style="font-size:2.5rem;animation:bounce 1s infinite;">👤</div>`; b.innerHTML = `${ava}<span>${noteNames[bn]}</span>`; }
+                    }
+                });
+            } else window.hideArrow();
+        };
+
+        // ═══════ 건반 입력 처리 ═══════
+        window.handleBellClick = function(note) {
+            let ok = true;
+            if(window.currentMode === 'maker' && makerPlayMode) { if(note !== makerSheet[makerPlayIdx]) ok = false; }
+            else if(window.currentMode === 'practice' && pracMode) { if(note !== pracCurrentNotes[pracIdx]) ok = false; }
+            else if(window.currentMode === 'together' && togMode) { if(note !== togSong[togIdx]) ok = false; }
+            else if(window.currentMode === 'multi' && currentMultiState.isPlaying && window.myRole > 0) {
+                const fs = getFlatSong(currentMultiState.song);
+                const turn = (currentMultiState.roleSequence || [])[currentMultiState.currentIndex];
+                if (window.myRole !== turn) return; // 내 차례가 아니면 무시
+                if (note !== fs[currentMultiState.currentIndex]) ok = false;
+            }
+
+            if (ok) {
+                if (window.myRole > 0 && effBoard(window.myRole)) {
+                    window.playSound(note, true, true); // 디벗은 무음(화면 효과만)
+                    window.dbSet(R('play'), { note: note, slot: window.myRole, t: Date.now() + Math.random() });
+                } else window.playSound(note);
+            }
+            else { document.getElementById(`bell-${note}`).classList.add('error-shake'); setTimeout(()=>document.getElementById(`bell-${note}`).classList.remove('error-shake'),400); return; }
+
+            if(window.currentMode === 'free') {
+                const d = document.getElementById('free-play-display'); const sp = document.createElement('span'); sp.className=`note-badge ${note.toLowerCase()} together-large-note pop-animation`; sp.innerText=noteNames[note]; d.appendChild(sp);
+                while(d.children.length > 8) d.removeChild(d.firstElementChild);
+            }
+            else if(window.currentMode === 'game' && gameTarget) { if(note === gameTarget) { document.getElementById('game-status').innerText="정답입니다! 🎉"; gameTarget=''; document.getElementById('btn-replay-game').style.display='none'; window.updateLocalHint(); } }
+            else if(window.currentMode === 'maker') {
+                if (makerPlayMode) {
+                    window.hideArrow(); document.getElementById(`maker-target-n-${makerPlayIdx}`).classList.remove('practice-active-note');
+                    const b = document.getElementById(`maker-played-n-${makerPlayIdx}`); b.className=`note-badge ${note.toLowerCase()} pop-animation`; b.innerText=noteNames[note];
+                    makerPlayIdx++; if(makerPlayIdx < makerSheet.length) { document.getElementById(`maker-target-n-${makerPlayIdx}`).classList.add('practice-active-note'); window.updateLocalHint(); } else { makerPlayMode = false; document.getElementById('maker-status').innerText="🎉 완성!"; }
+                } else { makerSheet.push(note); const sp=document.createElement('span'); sp.className=`note-badge ${note.toLowerCase()} pop-animation`; sp.innerText=noteNames[note]; document.getElementById('maker-sheet').appendChild(sp); }
+            }
+            else if(window.currentMode === 'practice' && pracMode) {
+                window.hideArrow(); document.getElementById(`prac-target-n-${pracIdx}`).classList.remove('practice-active-note');
+                const b = document.getElementById(`prac-played-n-${pracIdx}`); b.className=`note-badge ${note.toLowerCase()} pop-animation`; b.innerText=noteNames[note];
+                pracIdx++; if(pracIdx < pracCurrentNotes.length) { document.getElementById(`prac-target-n-${pracIdx}`).classList.add('practice-active-note'); window.updateLocalHint(); }
+                else {
+                    if (pracStage === 'note') { pracCurrentBlock++; if (pracCurrentBlock < pracFlatSong.length) { setTimeout(()=>window.startPracticeInteractive(), 400); } else { pracMode = false; pracCurrentBlock = 0; document.getElementById('practice-status').innerText = "🎉 참 잘했어요!"; } }
+                    else if (pracStage !== 'all') { pracCurrentBlock += parseInt(pracStage); if (pracCurrentBlock < pracOriginalMeasures.length) { setTimeout(()=>window.startPracticeInteractive(), 1000); } else { pracMode = false; pracCurrentBlock = 0; document.getElementById('practice-status').innerText = "🎉 참 잘했어요!"; } }
+                    else { pracMode = false; document.getElementById('practice-status').innerText = "🎉 참 잘했어요!"; }
+                }
+            }
+            else if(window.currentMode === 'together' && togMode) {
+                window.hideArrow(); document.getElementById(`tog-n-${togIdx}`).classList.remove('practice-active-note'); document.getElementById(`tog-ava-${togIdx}`).classList.remove('active-tiny-avatar');
+                togIdx++; if(togIdx < togSong.length) window.renderTogetherSheet(); else { togMode = false; document.getElementById('together-status').innerText = "🎉 함께 해냈어요!"; }
+            }
+            else if (window.currentMode === 'multi' && currentMultiState.isPlaying) {
+                window.dbUpdate(sessionRef, { currentIndex: currentMultiState.currentIndex + 1 });
+            }
+        };
+
+        // ═══════ 📡 실시간 합주 ═══════
+        window.updateBellVisibility = function() {
+            if (window.myRole !== 0 || !sessionRef) return;
+            window.dbUpdate(sessionRef, { bellVisibility: document.getElementById('multi-bell-visibility').value });
+        };
+
+        window.startMultiplayer = function() {
+            const approved = [];
+            for (let i = 1; i <= 6; i++) { const st = window.currentStudents[i]; if (st && st.name && st.status === 'allowed') approved.push(i); }
+            if (approved.length === 0) { alert("승인된 학생이 없습니다.\n접속 관리 탭에서 학생을 승인해주세요."); return; }
+            const song = document.getElementById('multi-song-select').value;
+            const fs = getFlatSong(song);
+            // 승인된 학생을 섞은 뒤 돌아가며 차례 배정 (모두 공평하게)
+            const chosen = (window.roomOpts.players || []).filter(i => approved.includes(i));
+            if ((window.roomOpts.players || []).length && chosen.length === 0) { alert("옵션·편성에서 고른 학생이 아직 승인되지 않았습니다."); return; }
+            const order = chosen.length ? chosen : approved.slice().sort(() => Math.random() - 0.5);
+            const seq = fs.map((_, i) => order[i % order.length]);
+            lastPlayedMultiIdx = -1;
+            window.dbSet(sessionRef, { isPlaying: true, song: song, currentIndex: 0, roleSequence: seq, bellVisibility: document.getElementById('multi-bell-visibility').value });
+        };
+
+        window.stopMultiplayer = function() { if(sessionRef) window.dbUpdate(sessionRef, { isPlaying: false }); };
+
+        window.updateMultiplayerUI = function() {
+            if (window.myRole === 0) window.renderMultiBoard();
+            const statusEl = document.getElementById('multi-status-text');
+            const targetBox = document.getElementById('multi-target-note');
+            if (!statusEl) return;
+            const st = currentMultiState || {};
+            const fs = getFlatSong(st.song || 'airplane');
+
+            // 참여 인원 표시 (교사)
+            if (window.myRole === 0) {
+                let cnt = 0; for (let i = 1; i <= 6; i++) { const s = window.currentStudents[i]; if (s && s.name && s.status === 'allowed') cnt++; }
+                const cEl = document.getElementById('auto-player-count'); if (cEl) cEl.innerText = cnt;
+            }
+
+            if (!st.isPlaying) {
+                targetBox.innerHTML = '';
+                if (window.myRole === 0) statusEl.innerText = "▶ 전체 시작을 누르면 합주가 시작됩니다.";
+                else { statusEl.innerText = "⏳ 선생님이 시작하기를 기다리는 중..."; hideAllBells(true); }
+                if (window.myRole === 0) hideAllBells(false);
+                return;
+            }
+
+            const idx = st.currentIndex || 0;
+            // 곡 완료
+            if (idx >= fs.length) {
+                statusEl.innerText = "🎉 연주 완료! 모두 잘했어요!";
+                targetBox.innerHTML = '<div style="font-size:5rem;">🎊👏🎊</div>';
+                if (window.myRole === 0 && fs.length > 0 && lastPlayedMultiIdx !== idx && !effBoard((st.roleSequence || [])[fs.length - 1])) { window.boardPlay(fs[fs.length - 1]); } // 마지막 음도 칠판에서 소리
+                if (window.myRole === 0) lastPlayedMultiIdx = idx;
+                hideAllBells(window.myRole !== 0);
+                if (window.myRole === 0) window.dbUpdate(sessionRef, { isPlaying: false });
+                return;
+            }
+
+            const turnSlot = (st.roleSequence || [])[idx];
+            const turnName = (window.currentStudents[turnSlot] && window.currentStudents[turnSlot].name) || `${turnSlot}번`;
+            const curNote = fs[idx];
+
+            // 교사 화면: 전체 악보 + 진행 위치 (전자칠판용)
+            if (window.myRole === 0) {
+                const tsd = window.currentStudents[turnSlot] || {};
+                statusEl.innerText = `🎵 진행 ${idx + 1} / ${fs.length}`;
+                targetBox.innerHTML = `<div class="now-card"><img src="${tsd.photo || ''}"><div><div style="font-weight:800; color:#8a90b0;">지금 차례</div><div class="nm">${turnName}</div></div><span class="note-badge ${curNote.toLowerCase()} together-large-note">${noteNames[curNote]}</span></div>` + renderMultiSheet(st.song, idx, 'all', false, true);
+                if (idx > 0 && lastPlayedMultiIdx !== idx && !effBoard((st.roleSequence || [])[idx - 1])) { window.boardPlay(fs[idx - 1]); }
+                lastPlayedMultiIdx = idx;
+                return;
+            }
+
+            // 학생 화면: 교사가 학생별로 지정한 악보 수준(1개/마디/줄/전체)으로 표시
+            const myInfo = window.currentStudents[window.myRole] || { hintMode: 'none', sheetMode: 'one' };
+            const sheetMode = myInfo.sheetMode || 'one';
+            const isMyTurn = (window.myRole === turnSlot);
+
+            if (isMyTurn) statusEl.innerText = "✨ 네 차례예요! 이 소리를 울려요!";
+            else statusEl.innerText = `🤫 쉿! 지금은 ${turnName} 차례예요`;
+
+            if (sheetMode === 'one') {
+                // 1개: 내 차례에만 큰 음표, 아니면 쉿
+                if (isMyTurn) targetBox.innerHTML = `<span class="note-badge ${curNote.toLowerCase()} together-large-note pop-animation" id="multi-target-badge" style="width:130px !important; height:130px !important; line-height:130px !important; font-size:3rem !important;">${noteNames[curNote]}</span>`;
+                else targetBox.innerHTML = '<div style="font-size:4.5rem;">🤫</div>';
+            } else {
+                // 마디/줄/전체: 악보를 계속 보여주고 진행 위치를 표시 (수준 높은 학생은 흐름을 따라감)
+                targetBox.innerHTML = renderMultiSheet(st.song, idx, sheetMode, !isMyTurn);
+            }
+
+            if (isMyTurn) {
+                applyBellVisibility(curNote, parseInt(myInfo.bellCount || st.bellVisibility || '8'), idx);
+                applyMultiHint(curNote, myInfo);
+            } else {
+                window.hideArrow();
+                hideAllBells(true);
+            }
+        };
+
+        // ═══════ 합주 악보 렌더링 (수준별: 마디 / 줄(4마디) / 전체) ═══════
+        const LINE_MEASURES = 4; // '한 줄' = 4마디
+        function renderMultiSheet(songKey, idx, mode, dimAll, withOwners) {
+            const measures = songData[songKey] || songData['airplane'];
+            // 몇 번째 마디에 현재 음이 있는지 계산
+            let curMeasure = 0, count = 0;
+            for (let m = 0; m < measures.length; m++) {
+                if (idx < count + measures[m].length) { curMeasure = m; break; }
+                count += measures[m].length;
+            }
+            let startM = 0, endM = measures.length;
+            if (mode === 'measure') { startM = curMeasure; endM = curMeasure + 1; }
+            else if (mode === 'line') { startM = Math.floor(curMeasure / LINE_MEASURES) * LINE_MEASURES; endM = Math.min(startM + LINE_MEASURES, measures.length); }
+            // 시작 마디 앞까지의 음 개수
+            let gIdx = 0; for (let m = 0; m < startM; m++) gIdx += measures[m].length;
+            let html = `<div class="sheet-display" style="background:${dimAll ? 'transparent' : 'var(--panel-soft)'}; opacity:${dimAll ? '0.75' : '1'};">`;
+            for (let m = startM; m < endM; m++) {
+                measures[m].forEach(n => {
+                    const played = gIdx < idx; const cur = gIdx === idx;
+                    const badge = `<span class="note-badge ${n.toLowerCase()} ${cur ? 'practice-active-note pop-animation' : ''} ${played ? 'practice-completed-note' : ''}" ${cur ? 'id="multi-target-badge"' : ''}>${noteNames[n]}</span>`;
+                    if (withOwners) { const os = window.currentStudents[((currentMultiState.roleSequence || [])[gIdx])]; html += `<span class="nwrap">${badge}${os && os.photo ? `<img class="ownav" src="${os.photo}">` : ''}</span>`; }
+                    else html += badge;
+                    gIdx++;
+                });
+                if (m < endM - 1) html += `<div class="measure-divider"></div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        // 합주 중 학생별 힌트 표시 (화살표 / 정답 건반 위 사진)
+        function applyMultiHint(curNote, info) {
+            const hm = info ? info.hintMode : 'none';
+            window.hideArrow();
+            document.querySelectorAll('.bell').forEach(b => {
+                const bn = b.id.split('-')[1]; b.classList.remove('practice-active-note'); if(bn) b.innerHTML = `<span>${noteNames[bn]}</span>`;
+                if (bn === curNote) {
+                    if (hm === 'arrow') { b.classList.add('practice-active-note'); setTimeout(()=>window.drawArrow(document.getElementById('multi-target-badge'), b), 50); }
+                    else if (hm === 'avatar') { const ava = info.photo ? `<img src="${info.photo}" style="width:45px;height:45px;border-radius:50%;border:4px solid white;animation:bounce 1s infinite;">` : `<div style="font-size:2.5rem;animation:bounce 1s infinite;">👤</div>`; b.innerHTML = `${ava}<span>${noteNames[bn]}</span>`; }
+                }
+            });
+        }
+
+        function hideAllBells(hide) {
+            document.querySelectorAll('.bell').forEach(b => b.classList.toggle('multi-bell-hidden', hide));
+        }
+        // 정답 건반 + (N-1)개 건반만 노출 (idx 기반으로 같은 차례엔 항상 같은 구성)
+        function applyBellVisibility(targetNote, n, idx) {
+            if (n >= 8) { hideAllBells(false); return; }
+            const others = notes.filter(x => x !== targetNote);
+            const visible = new Set([targetNote]);
+            for (let j = 0; visible.size < n && j < others.length; j++) visible.add(others[(idx + j) % others.length]);
+            document.querySelectorAll('.bell').forEach(b => {
+                const bn = b.id.split('-')[1];
+                b.classList.toggle('multi-bell-hidden', !visible.has(bn));
+            });
+        }
+
+        window.checkMyStatus = function() {
+            if (window.myRole <= 0) return;
+            const me = window.currentStudents[window.myRole];
+            const blocker = document.getElementById('student-blocker');
+            if (me && me.status === 'allowed') blocker.classList.add('hidden');
+            else { blocker.classList.remove('hidden'); document.getElementById('blocker-name').innerText = me ? `${me.name} 님` : ''; }
+        };
+
+        // ═══════ 카메라 / 사진 ═══════
+        window.openCamera = function(m) { window.cameraTarget = m; document.getElementById('camera-modal').classList.remove('hidden'); navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }).then(s => { const v = document.getElementById('camera-video'); v.srcObject = s; v.play(); }).catch(()=>alert('카메라를 사용할 수 없습니다.')); };
+        window.closeCamera = function() { const v = document.getElementById('camera-video'); if(v.srcObject) { v.srcObject.getTracks().forEach(t=>t.stop()); v.srcObject = null; } document.getElementById('camera-modal').classList.add('hidden'); };
+        window.capturePhoto = function() {
+            const v = document.getElementById('camera-video'), c = document.createElement('canvas'); c.width = 300; c.height = 300; const ctx = c.getContext('2d'); ctx.translate(300, 0); ctx.scale(-1, 1); ctx.drawImage(v, (v.videoWidth-v.videoHeight)/2, 0, v.videoHeight, v.videoHeight, 0, 0, 300, 300);
+            const d = c.toDataURL('image/jpeg', 0.8);
+            if(window.cameraTarget === 'free') { window.localFreeUserPhoto = d; document.getElementById('free-user-photo-preview').src = d; document.getElementById('free-user-photo-preview').classList.remove('hidden'); document.getElementById('free-user-photo-placeholder').style.display = 'none'; }
+            else { window.studentPhotoBase64 = d; document.getElementById('entry-photo-preview').src = d; document.getElementById('entry-photo-preview').classList.remove('hidden'); document.getElementById('entry-photo-placeholder').style.display = 'none'; }
+            window.closeCamera();
+        };
+        window.handleEntryFileUpload = function(e) { const f = e.target.files[0]; if(f){ const r = new FileReader(); r.onload = ev => { window.studentPhotoBase64 = ev.target.result; document.getElementById('entry-photo-preview').src = ev.target.result; document.getElementById('entry-photo-preview').classList.remove('hidden'); document.getElementById('entry-photo-placeholder').style.display = 'none'; document.getElementById('entry-name').value = f.name.split('.')[0]; }; r.readAsDataURL(f); } };
+
+        // ═══════ 방 리스너 (교사/학생 공용) ═══════
+        let listenersActive = false;
+        function initRoomListeners() {
+            if (listenersActive || !window.roomId) return;
+            listenersActive = true;
+            sessionRef = R('state'); studentsRef = R('students'); infoRef = R('info');
+            window.dbOnValue(studentsRef, snap => {
+                const s = snap.val() || {};
+                if (window.myRole > 0 && !s[window.myRole]) { lockActive = false; location.reload(); } // 교사가 삭제하면 퇴장
+                if (window.myRole !== -1) window.currentStudents = s;
+                window.updateEntrySlotUI();
+                if (window.myRole === 0) { window.renderTeacherDashboard(); window.renderOptionsPanel(); window.renderStuOpt(); }
+                if (window.myRole > 0) window.checkMyStatus();
+                if (window.currentMode === 'multi') window.updateMultiplayerUI();
+            });
+            window.dbOnValue(sessionRef, snap => {
+                const d = snap.val();
+                if (d) { currentMultiState = d; if (window.currentMode === 'multi' && window.myRole !== null) window.updateMultiplayerUI(); }
+            });
+            window.dbOnValue(R('opts'), snap => {
+                const o = snap.val() || {};
+                window.roomOpts = { players: o.players || [], boardSound: !!o.boardSound, qrPw: !!o.qrPw, soundGap: o.soundGap === undefined ? 300 : o.soundGap };
+                if (window.myRole === 0) { window.renderOptionsPanel(); window.renderQR(); }
+            });
+            let firstPlay = true, lastPlayT = null;
+            window.dbOnValue(R('play'), snap => {
+                const d = snap.val();
+                if (firstPlay) { firstPlay = false; lastPlayT = d ? d.t : null; return; }
+                if (!d || d.t === lastPlayT) return;
+                lastPlayT = d.t;
+                if (window.myRole === 0) window.boardPlay(d.note);
+            });
+            window.dbOnValue(infoRef, snap => {
+                const info = snap.val();
+                if (!info) { // 관리자가 방을 삭제한 경우
+                    if (window.myRole !== null) { lockActive = false; alert("교실이 종료되었습니다."); location.reload(); }
+                    return;
+                }
+                window.roomInfo = info;
+                if (window.myRole === 0) {
+                    const pwEl = document.getElementById('room-pw-display');
+                    if (pwEl) pwEl.innerText = `🔑 교실 비밀번호: ${info.password}`;
+                    window.renderQR();
+                }
+            });
+        }
+
+        window.renderTeacherDashboard = function() {
+            if(window.myRole !== 0) return;
+            const g = document.getElementById('teacher-dashboard-grid'); g.innerHTML = '';
+            let any = false;
+            for(let i=1;i<=6;i++){
+                const st = window.currentStudents[i];
+                if(st && st.name){
+                    any = true;
+                    const sc = st.status==='allowed'?'#2ECC71':'#E74C3C';
+                    const hint = st.hintMode || 'none';
+                    const sheet = st.sheetMode || 'one';
+                    const hintBtn = (mode, emoji, label) => {
+                        const on = hint === mode;
+                        const bg = on ? '#2ecc71' : '#e8ebf2';
+                        const col = on ? '#fff' : '#8a90b0';
+                        return `<button onclick="window.setStudentHint(${i},'${mode}')" style="flex:1; padding:8px 4px; border:none; border-radius:8px; background:${bg}; color:${col}; font-weight:800; font-size:clamp(0.75rem,0.5vw+0.55rem,1rem); cursor:pointer;">${emoji}<br>${label}</button>`;
+                    };
+                    const sheetBtn = (mode, label) => {
+                        const on = sheet === mode;
+                        const bg = on ? '#3498db' : '#e8ebf2';
+                        const col = on ? '#fff' : '#8a90b0';
+                        return `<button onclick="window.setStudentSheet(${i},'${mode}')" style="flex:1; padding:8px 2px; border:none; border-radius:8px; background:${bg}; color:${col}; font-weight:800; font-size:clamp(0.72rem,0.45vw+0.55rem,0.95rem); cursor:pointer;">${label}</button>`;
+                    };
+                    g.innerHTML += `<div class="profile-card" style="border-color:${sc}">
+                        <h4>${i}번: ${st.name}</h4>
+                        <img src="${st.photo||''}" class="preview-img">
+                        <div style="display:flex; gap:6px; width:100%; margin-top:4px;">
+                            <button onclick="window.dbUpdate(window.dbRef(window.db, 'rooms/${window.roomId}/students/${i}'), {status:'${st.status==='waiting'?'allowed':'waiting'}'})" class="action-btn" style="flex:1; margin:0; background:${st.status==='waiting'?'#2ecc71':'#f39c12'};">${st.status==='waiting'?'✅ 승인':'⏸ 대기'}</button>
+                            <button onclick="if(confirm('${st.name} 학생을 내보낼까요?')) window.dbSet(window.dbRef(window.db, 'rooms/${window.roomId}/students/${i}'), null)" class="action-btn" style="flex:0 0 auto; margin:0; background:#e74c3c">삭제</button>
+                        </div>
+                        <div style="width:100%; margin-top:10px; border-top:2px solid #eef0f7; padding-top:8px;">
+                            <div style="font-size:clamp(0.75rem,0.5vw+0.55rem,1rem); color:#8a90b0; font-weight:800; margin-bottom:5px;">💡 힌트</div>
+                            <div style="display:flex; gap:5px;">
+                                ${hintBtn('none','🚫','없음')}
+                                ${hintBtn('arrow','➡️','화살표')}
+                                ${hintBtn('avatar','🖼️','사진')}
+                            </div>
+                            <div style="font-size:clamp(0.75rem,0.5vw+0.55rem,1rem); color:#8a90b0; font-weight:800; margin:8px 0 5px 0;">🎼 악보 수준 (합주)</div>
+                            <div style="display:flex; gap:4px;">
+                                ${sheetBtn('one','1개')}
+                                ${sheetBtn('measure','마디')}
+                                ${sheetBtn('line','줄')}
+                                ${sheetBtn('all','전체')}
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            }
+            if (!any) g.innerHTML = '<p style="color:#8a90b0; font-weight:700; grid-column:1/-1; font-size:var(--fs-body);">아직 접속한 학생이 없습니다.<br>학생 태블릿에서 [학생 입장] → 이 교실 선택 → 비밀번호 입력으로 들어올 수 있어요.</p>';
+        };
+
+        // 대시보드에서 학생별 힌트를 바로 변경 (실시간 반영)
+        window.setStudentHint = function(slot, mode) {
+            if (window.myRole !== 0 || !window.roomId) return;
+            window.dbUpdate(R(`students/${slot}`), { hintMode: mode });
+        };
+        // 대시보드에서 학생별 악보 수준을 바로 변경 (실시간 반영)
+        window.setStudentSheet = function(slot, mode) {
+            if (window.myRole !== 0 || !window.roomId) return;
+            window.dbUpdate(R(`students/${slot}`), { sheetMode: mode });
+        };
+
+        // ═══════ 옵션·편성 / QR ═══════
+        window.roomOpts = { players: [], boardSound: false, qrPw: false, soundGap: 300 };
+        function saveRoomOpts() { window.dbSet(R('opts'), window.roomOpts); }
+        window.setRoomOpt = function(key, val) { if (window.myRole !== 0) return; window.roomOpts[key] = val; saveRoomOpts(); window.renderOptionsPanel(); window.renderQR(); };
+        window.setRoomPlayers = function(list) {
+            if (window.myRole !== 0) return;
+            if (list === 'all') { list = []; for (let i = 1; i <= 6; i++) { const st = window.currentStudents[i]; if (st && st.name && st.status === 'allowed') list.push(i); } }
+            window.roomOpts.players = list; saveRoomOpts(); window.renderOptionsPanel();
+        };
+        window.togglePlayer = function(i) {
+            const l = (window.roomOpts.players || []).slice(); const k = l.indexOf(i);
+            if (k >= 0) l.splice(k, 1); else l.push(i);
+            window.setRoomPlayers(l);
+        };
+        window.renderOptionsPanel = function() {
+            const g = document.getElementById('opt-player-grid'); if (!g || window.myRole !== 0) return;
+            const players = window.roomOpts.players || [];
+            let html = '', any = false;
+            for (let i = 1; i <= 6; i++) {
+                const st = window.currentStudents[i]; if (!st || !st.name) continue; any = true;
+                const k = players.indexOf(i), on = k >= 0, ok = st.status === 'allowed';
+                html += `<button onclick="window.togglePlayer(${i})" style="position:relative; width:140px; padding:10px 6px; border-radius:16px; border:4px solid ${on ? '#8e44ad' : '#d7dcec'}; background:${on ? '#f4ecf7' : '#fff'}; cursor:pointer; opacity:${ok ? 1 : 0.55};">
+                    ${on ? `<span style="position:absolute; top:-10px; left:-10px; background:#8e44ad; color:#fff; border-radius:50%; width:34px; height:34px; line-height:34px; font-weight:900; font-size:1.2rem;">${k + 1}</span>` : ''}
+                    <img src="${st.photo || ''}" style="width:80px; height:80px; border-radius:50%; object-fit:cover; background:#eee;"><br>
+                    <b style="font-size:1.1rem;">${st.name}</b>${ok ? '' : '<br><span style="font-size:0.8rem; color:#e67e22;">(승인 대기)</span>'}</button>`;
+            }
+            g.innerHTML = any ? html : '<span style="color:#8a90b0; font-weight:700;">아직 접속한 학생이 없습니다. 접속 관리의 QR을 찍어 들어오게 하세요.</span>';
+            const n = players.length;
+            const lab = document.getElementById('opt-formation-label');
+            if (lab) lab.innerText = n === 0 ? '(선택 없음: 승인된 학생 모두 번갈아)' : n === 1 ? '— 독주' : `— ${n}인 협주`;
+            const sOn = (id, on) => { const b = document.getElementById(id); if (b) b.style.background = on ? '#8e44ad' : '#b9bfd4'; };
+            sOn('opt-snd-local', !window.roomOpts.boardSound); sOn('opt-snd-board', window.roomOpts.boardSound);
+            document.querySelectorAll('#opt-gap-row button').forEach(b => { b.style.background = Number(b.dataset.gap) === Number(window.roomOpts.soundGap) ? '#8e44ad' : '#b9bfd4'; });
+            const q = document.getElementById('opt-qrpw'); if (q) { q.innerText = window.roomOpts.qrPw ? '🔓 QR에 비밀번호 포함 (켜짐: 찍으면 바로 입장)' : '🔒 QR에 비밀번호 포함 (꺼짐: 비밀번호는 직접 입력)'; q.style.background = window.roomOpts.qrPw ? '#8e44ad' : '#b9bfd4'; }
+        };
+        window.renderQR = function() {
+            const box = document.getElementById('qr-canvas'); if (!box || window.myRole !== 0 || !window.roomId) return;
+            let url = location.origin + location.pathname + '?room=' + window.roomId;
+            if (window.roomOpts.qrPw && window.roomInfo) url += '&pw=' + encodeURIComponent(window.roomInfo.password);
+            box.innerHTML = '';
+            if (typeof QRCode !== 'undefined') { new QRCode(box, { text: url, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M }); }
+            else box.innerText = 'QR 라이브러리를 불러오지 못했어요. 아래 주소를 사용하세요.';
+            document.getElementById('qr-url').innerText = window.roomOpts.qrPw ? location.origin + location.pathname + '?room=' + window.roomId + '&pw=****' : url;
+            document.getElementById('qr-pw-hint').innerText = window.roomOpts.qrPw ? '비밀번호가 QR에 들어 있어 찍으면 바로 이름 입력 화면으로 가요.' : (window.roomInfo ? `비밀번호 ${window.roomInfo.password} 를 입력하면 들어와요.` : '');
+        };
+        // QR로 들어온 학생: 교실을 미리 선택
+        (function() {
+            const qp = new URLSearchParams(location.search); const rid = qp.get('room'); if (!rid) return;
+            window.showStudentForm();
+            const r = window.refreshRoomList();
+            if (r && r.then) r.then(() => {
+                const sel = document.getElementById('room-list-select'); if (!sel) return;
+                sel.value = String(rid);
+                const pw = qp.get('pw');
+                if (pw && sel.value === String(rid)) { document.getElementById('student-room-pw').value = pw; window.verifyRoomPassword(); }
+                else document.getElementById('student-room-pw').focus();
+            });
+        })();
+
+        // ═══════ 칠판 소리 큐(겹침 방지) / 학생별 옵션 / 합주 상황판 ═══════
+        function effBoard(slot) { const st = (window.currentStudents || {})[slot] || {}; return st.soundTarget === 'board' ? true : st.soundTarget === 'local' ? false : !!window.roomOpts.boardSound; }
+        let soundQ = [], soundBusy = false, lastSoundAt = 0;
+        window.boardPlay = function(note) {
+            if (!note) return;
+            soundQ.push(note); if (soundQ.length > 8) soundQ.shift();
+            drainSound();
+        };
+        function drainSound() {
+            if (soundBusy || !soundQ.length) return;
+            const gap = Number(window.roomOpts.soundGap) || 0;
+            const wait = Math.max(0, lastSoundAt + gap - Date.now());
+            soundBusy = true;
+            setTimeout(() => { const n = soundQ.shift(); if (n) window.playSound(n); lastSoundAt = Date.now(); soundBusy = false; drainSound(); }, wait);
+        }
+        window.renderMultiBoard = function() {
+            const el = document.getElementById('multi-board'); if (!el || window.myRole !== 0) return;
+            const st = currentMultiState || {}; const idx = st.currentIndex || 0;
+            const turnSlot = st.isPlaying ? (st.roleSequence || [])[idx] : null;
+            let html = '', n = 0;
+            for (let i = 1; i <= 6; i++) {
+                const sd = window.currentStudents[i]; if (!sd || !sd.name) continue; n++;
+                const ok = sd.status === 'allowed';
+                html += `<div class="mcard ${turnSlot === i ? 'turn' : ''}" style="opacity:${ok ? 1 : 0.5}"><button class="gear" onclick="window.openStuOpt(${i})">⚙️</button><img src="${sd.photo || ''}"><b>${sd.name}</b><span style="font-size:0.85rem; color:#8a90b0; font-weight:800;">${turnSlot === i ? '🔔 지금 차례' : (ok ? '준비' : '승인 대기')}</span></div>`;
+            }
+            el.innerHTML = html; el.classList.toggle('hidden', n === 0);
+        };
+        window.openStuOpt = function(slot) { window.stuOptSlot = slot; document.getElementById('stu-opt-modal').classList.remove('hidden'); window.renderStuOpt(); };
+        window.closeStuOpt = function() { window.stuOptSlot = null; document.getElementById('stu-opt-modal').classList.add('hidden'); };
+        window.setStudentField = function(slot, key, val) { if (window.myRole !== 0) return; window.dbUpdate(R(`students/${slot}`), { [key]: val }); };
+        window.renderStuOpt = function() {
+            const slot = window.stuOptSlot; if (!slot) return;
+            const sd = window.currentStudents[slot]; if (!sd) { window.closeStuOpt(); return; }
+            document.getElementById('sopt-photo').src = sd.photo || ''; document.getElementById('sopt-name').innerText = `${sd.name} 님 옵션`;
+            const row = (title, key, opts, cur) => `<div class="sopt-row"><div class="lbl">${title}</div><div class="seg">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" onclick="window.setStudentField(${slot},'${key}','${v}')">${t}</button>`).join('')}</div></div>`;
+            document.getElementById('sopt-body').innerHTML =
+                row('💡 힌트', 'hintMode', [['none', '없음'], ['arrow', '화살표'], ['avatar', '사진']], sd.hintMode || 'none') +
+                row('🎼 악보 수준', 'sheetMode', [['one', '1개'], ['measure', '마디'], ['line', '줄'], ['all', '전체']], sd.sheetMode || 'one') +
+                row('🎹 보이는 건반 수', 'bellCount', [['', '기본(합주 설정)'], ['1', '1개'], ['2', '2개'], ['3', '3개'], ['4', '4개'], ['8', '전체']], sd.bellCount || '') +
+                row('🔊 소리 나오는 곳', 'soundTarget', [['', '기본(옵션 탭)'], ['local', '이 디벗'], ['board', '전자칠판']], sd.soundTarget || '');
+        };
+
+        // 곡 선택창 채우기 (수록곡 10곡 자동 반영)
+        ['multi-song-select','modal-practice-song','modal-together-song'].forEach(id => {
+            const sel = document.getElementById(id); if(!sel) return; sel.innerHTML = '';
+            Object.keys(songTitles).forEach(k => sel.add(new Option(songTitles[k], k)));
+        });
+
+        // 초기 UI 상태 반영
+        refreshSoundButtons();
+    </script>
+</body>
+</html>
