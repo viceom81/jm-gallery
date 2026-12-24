@@ -1,7 +1,7 @@
 {
     "_note":  "이 파일은 갤러리 서버(Apps Script)가 승인·비공개·삭제 때마다 자동으로 고쳐 써요. 손으로 고치지 마세요. 서버가 읽어 간 판과 겹치면 서버가 다시 시도하지만, 손으로 고친 내용이 사라질 수 있어요.",
     "v":  1,
-    "updated":  "2026-12-24T20:23:00+09:00",
+    "updated":  "2026-12-24T20:35:00+09:00",
     "rulesVersion":  4,
     "apps":  [
                  {
@@ -72,9 +72,9 @@
                      "url":  "",
                      "file":  "apps/g-20261208-002/app.html.txt",
                      "thumb":  "",
-                     "bytes":  86130,
-                     "sha256":  "0da4bd0e6df49c9e252cb69b007721940235202f4665208074fc634594bef296",
-                     "version":  4,
+                     "bytes":  90097,
+                     "sha256":  "ad67beebe15b60e58ea20fb9277ebcf7d0d710d6075c2663d655470e843de5a3",
+                     "version":  5,
                      "created":  "2026-12-08",
                      "updated":  "2026-12-24",
                      "status":  "published",
