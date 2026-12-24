@@ -1,171 +1,147 @@
 {
-  "_note": "이 파일은 갤러리 서버(Apps Script)가 승인·비공개·삭제 때마다 자동으로 고쳐 써요. 손으로 고치지 마세요. 서버가 읽어 간 판과 겹치면 서버가 다시 시도하지만, 손으로 고친 내용이 사라질 수 있어요.",
-  "v": 1,
-  "updated": "2026-12-14T08:18:10+09:00",
-  "rulesVersion": 4,
-  "apps": [
-    {
-      "id": "g-20261205-001",
-      "title": "시험용 숫자세기",
-      "desc": "시험용",
-      "how": "숫자를 눌러요",
-      "author": "엄지현",
-      "authorShown": true,
-      "subjects": [
-        "study",
-        "math"
-      ],
-      "grades": [
-        "전학년"
-      ],
-      "level": [
-        "기본교육과정"
-      ],
-      "tags": [],
-      "file": "apps/g-20261205-001/app.html.txt",
-      "thumb": "",
-      "bytes": 699,
-      "sha256": "a128d90aa12fa45797905542e37920c85706f320203d2836d74984054c39c1a5",
-      "version": 1,
-      "created": "2026-12-05",
-      "updated": "2026-12-05",
-      "status": "published",
-      "sources": "",
-      "checks": {
-        "warn": [],
-        "block": []
-      },
-      "approvedBy": "관리자",
-      "rules": {
-        "version": 2,
-        "hash": "d5b82fa3c86171ca0b9c85207a54f7d5a0cc21c54a10b7922516c91e35c53fcf"
-      }
-    },
-    {
-      "id": "g-20261208-001",
-      "title": "시계 친구 - 바늘·전자시계 익히기",
-      "desc": "바늘 시계와 전자시계를 읽고 쓰고 맞춰요. 쉬움·보통·어려움",
-      "how": "",
-      "author": "지구별",
-      "authorShown": true,
-      "subjects": [
-        "study"
-      ],
-      "grades": [
-        "전학년"
-      ],
-      "level": [
-        "기본교육과정"
-      ],
-      "tags": [],
-      "type": "html",
-      "kind": "html",
-      "repo": "",
-      "url": "",
-      "file": "apps/g-20261208-001/app.html.txt",
-      "thumb": "",
-      "bytes": 49367,
-      "sha256": "e385e955b741e4e6445e6ffee8971a06d65b87f5212904a8de7886404eaabae3",
-      "version": 1,
-      "created": "2026-12-08",
-      "updated": "2026-12-08",
-      "status": "published",
-      "sources": "",
-      "checks": {
-        "warn": [],
-        "block": []
-      },
-      "school": "jeongmun",
-      "license": "school-free",
-      "approvedBy": "지구별 LAB 관리자",
-      "rules": {
-        "version": 4,
-        "hash": "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
-      }
-    },
-    {
-      "id": "g-20261208-002",
-      "title": "시계 친구 - 바늘·전자시계 익히기",
-      "desc": "바늘 시계와 전자시계를 읽고 쓰고 맞춰요. 쉬움·보통·어려움",
-      "how": "",
-      "author": "지구별",
-      "authorShown": true,
-      "subjects": [
-        "study"
-      ],
-      "grades": [
-        "전학년"
-      ],
-      "level": [
-        "기본교육과정"
-      ],
-      "tags": [],
-      "type": "html",
-      "kind": "html",
-      "repo": "",
-      "url": "",
-      "file": "apps/g-20261208-002/app.html.txt",
-      "thumb": "",
-      "bytes": 49375,
-      "sha256": "06159ac28c600926b1330a9078401889ce7efe10a8231736436d5c95f6fba1d5",
-      "version": 1,
-      "created": "2026-12-08",
-      "updated": "2026-12-08",
-      "status": "published",
-      "sources": "",
-      "checks": {
-        "warn": [],
-        "block": []
-      },
-      "school": "jeongmun",
-      "license": "school-free",
-      "approvedBy": "지구별 LAB 관리자",
-      "rules": {
-        "version": 4,
-        "hash": "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
-      }
-    },
-    {
-      "id": "g-20261214-001",
-      "title": "반짝마을 버튼 로봇",
-      "desc": "버튼을 눌러 로봇을 움직이는 5단원 3수준 코딩 연습",
-      "how": "",
-      "author": "지구별",
-      "authorShown": true,
-      "subjects": [
-        "study"
-      ],
-      "grades": [
-        "전학년"
-      ],
-      "level": [
-        "기본교육과정"
-      ],
-      "tags": [],
-      "type": "link",
-      "kind": "link",
-      "repo": "",
-      "url": "https://viceom81.github.io/sparkle-button-robot/",
-      "file": "",
-      "thumb": "",
-      "bytes": 0,
-      "sha256": "",
-      "version": 1,
-      "created": "2026-12-14",
-      "updated": "2026-12-14",
-      "status": "published",
-      "sources": "",
-      "checks": {
-        "warn": [],
-        "block": []
-      },
-      "school": "jeongmun",
-      "license": "school-free",
-      "approvedBy": "자동(바로 전시 · 사후 검토)",
-      "rules": {
-        "version": 4,
-        "hash": "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
-      }
-    }
-  ]
+    "_note":  "이 파일은 갤러리 서버(Apps Script)가 승인·비공개·삭제 때마다 자동으로 고쳐 써요. 손으로 고치지 마세요. 서버가 읽어 간 판과 겹치면 서버가 다시 시도하지만, 손으로 고친 내용이 사라질 수 있어요.",
+    "v":  1,
+    "updated":  "2026-12-24T20:14:00+09:00",
+    "rulesVersion":  4,
+    "apps":  [
+                 {
+                     "id":  "g-20261205-001",
+                     "title":  "시험용 숫자세기",
+                     "desc":  "시험용",
+                     "how":  "숫자를 눌러요",
+                     "author":  "엄지현",
+                     "authorShown":  true,
+                     "subjects":  [
+                                      "study",
+                                      "math"
+                                  ],
+                     "grades":  [
+                                    "전학년"
+                                ],
+                     "level":  [
+                                   "기본교육과정"
+                               ],
+                     "tags":  [
+
+                              ],
+                     "file":  "apps/g-20261205-001/app.html.txt",
+                     "thumb":  "",
+                     "bytes":  699,
+                     "sha256":  "a128d90aa12fa45797905542e37920c85706f320203d2836d74984054c39c1a5",
+                     "version":  1,
+                     "created":  "2026-12-05",
+                     "updated":  "2026-12-05",
+                     "status":  "published",
+                     "sources":  "",
+                     "checks":  {
+                                    "warn":  [
+
+                                             ],
+                                    "block":  [
+
+                                              ]
+                                },
+                     "approvedBy":  "관리자",
+                     "rules":  {
+                                   "version":  2,
+                                   "hash":  "d5b82fa3c86171ca0b9c85207a54f7d5a0cc21c54a10b7922516c91e35c53fcf"
+                               }
+                 },
+                 {
+                     "id":  "g-20261208-002",
+                     "title":  "시계 친구 - 바늘·전자시계 익히기",
+                     "desc":  "바늘 시계와 전자시계를 읽고 쓰고 맞춰요. 자유 시계 실험실 · 쉬움·보통·어려움",
+                     "how":  "",
+                     "author":  "지구별",
+                     "authorShown":  true,
+                     "subjects":  [
+                                      "study"
+                                  ],
+                     "grades":  [
+                                    "전학년"
+                                ],
+                     "level":  [
+                                   "기본교육과정"
+                               ],
+                     "tags":  [
+
+                              ],
+                     "type":  "html",
+                     "kind":  "html",
+                     "repo":  "",
+                     "url":  "",
+                     "file":  "apps/g-20261208-002/app.html.txt",
+                     "thumb":  "",
+                     "bytes":  76856,
+                     "sha256":  "97e0a4a8e2c0862a8e47e5b39e645bfeb7eb6aa27885a94bcc360cec7d373966",
+                     "version":  2,
+                     "created":  "2026-12-08",
+                     "updated":  "2026-12-24",
+                     "status":  "published",
+                     "sources":  "",
+                     "checks":  {
+                                    "warn":  [
+
+                                             ],
+                                    "block":  [
+
+                                              ]
+                                },
+                     "school":  "jeongmun",
+                     "license":  "school-free",
+                     "approvedBy":  "지구별 LAB 관리자",
+                     "rules":  {
+                                   "version":  4,
+                                   "hash":  "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
+                               }
+                 },
+                 {
+                     "id":  "g-20261214-001",
+                     "title":  "반짝마을 버튼 로봇",
+                     "desc":  "버튼을 눌러 로봇을 움직이는 5단원 3수준 코딩 연습",
+                     "how":  "",
+                     "author":  "지구별",
+                     "authorShown":  true,
+                     "subjects":  [
+                                      "study"
+                                  ],
+                     "grades":  [
+                                    "전학년"
+                                ],
+                     "level":  [
+                                   "기본교육과정"
+                               ],
+                     "tags":  [
+
+                              ],
+                     "type":  "link",
+                     "kind":  "link",
+                     "repo":  "",
+                     "url":  "https://viceom81.github.io/sparkle-button-robot/",
+                     "file":  "",
+                     "thumb":  "",
+                     "bytes":  0,
+                     "sha256":  "",
+                     "version":  1,
+                     "created":  "2026-12-14",
+                     "updated":  "2026-12-14",
+                     "status":  "published",
+                     "sources":  "",
+                     "checks":  {
+                                    "warn":  [
+
+                                             ],
+                                    "block":  [
+
+                                              ]
+                                },
+                     "school":  "jeongmun",
+                     "license":  "school-free",
+                     "approvedBy":  "자동(바로 전시 · 사후 검토)",
+                     "rules":  {
+                                   "version":  4,
+                                   "hash":  "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
+                               }
+                 }
+             ]
 }
