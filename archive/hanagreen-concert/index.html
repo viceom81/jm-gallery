@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>하나그린음악회 · 보관본</title>
+<!--
+  하나그린음악회(2026-12-15) 음악회 안내판 활동 보관본.
+  원래는 정문 상황판(viceom81/meal-tray, weather/js/concert-board.js)에서 음악회 기간에만 보이던 활동이에요.
+  기간이 지나면 상황판에서 사라지므로, 같은 코드를 그대로 가져와 언제든 열리게 이 페이지로 감쌌어요.
+  concert-board.js · concert-board.css · img/ 는 원본과 같은 파일이에요(바꾸지 않음). 원래 주소는 보관정보.md 에 있어요.
+-->
+<link rel="stylesheet" href="concert-board.css">
+<style>
+@font-face { font-family: 'Jua'; src: url('fonts/Jua-Regular.woff2') format('woff2'); font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #16283A; -webkit-tap-highlight-color: transparent; }
+body { touch-action: manipulation; user-select: none; -webkit-user-select: none; font-family: 'Jua', 'Malgun Gothic', sans-serif; color: #2B3150; }
+#sceneLayer[hidden] { display: none !important; }
+#stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #FFF6E0 0%, #F6DDB0 45%, #C98E5A 100%); }
+/* 상황판(style.css)의 창 모양을 그대로 옮겨 왔어요 */
+.modal { position: absolute; inset: 0; z-index: 10; }
+.modal[hidden] { display: none; }
+.modal-back { position: absolute; inset: 0; background: rgba(25,45,75,0.42); animation: fadein .25s ease; }
+.modal-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 1000px; background: #FFF; border: 5px solid #00B0F0; border-radius: 30px; box-shadow: 0 24px 60px rgba(20,40,70,0.35);
+  padding: 24px 30px 28px; display: flex; flex-direction: column; gap: 18px; animation: popin .28s ease-out; }
+body.calm .modal-box { animation: fadein .25s ease; }
+@keyframes popin { from { opacity: 0; transform: translate(-50%, -46%) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.m-head { display: flex; align-items: center; gap: 14px; }
+.m-title { font-size: 50px; line-height: 1; }
+.m-x { width: 72px; height: 72px; flex: none; margin-left: auto; border-radius: 50%; background: #FFF; border: 4px solid #00B0F0; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; font: inherit; font-size: 40px; color: #00B0F0; }
+/* 첫 화면 */
+.cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; }
+.cover .tag { font-size: 34px; background: #2B3150; color: #FFE7A8; padding: 8px 26px; border-radius: 40px; }
+.cover h1 { margin: 0; font-size: 120px; font-weight: normal; color: #5A2E10; text-shadow: 0 6px 0 rgba(255,255,255,.6); }
+.cover p { margin: 0; font-size: 42px; color: #7A4A22; }
+.cover .btns { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center; max-width: 1700px; }
+.cover button { font: inherit; font-size: 46px; padding: 26px 40px; border-radius: 34px; border: 5px solid #fff; background: #2E8BC0; color: #fff; cursor: pointer; box-shadow: 0 10px 0 #1F6A93; transition: transform .15s; }
+.cover button:active { transform: translateY(6px); box-shadow: 0 4px 0 #1F6A93; }
+.cover button:nth-child(2) { background: #E07A3A; box-shadow: 0 10px 0 #B2591F; }
+.cover button:nth-child(3) { background: #3BA776; box-shadow: 0 10px 0 #2A7D57; }
+.cover button:nth-child(4) { background: #8E5AC8; box-shadow: 0 10px 0 #6A3F99; }
+.cover button:nth-child(5) { background: #D9506E; box-shadow: 0 10px 0 #A93A54; }
+.cover .note { font-size: 28px; color: #8A6A4A; }
+.notes { position: absolute; inset: 0; pointer-events: none; }
+.notes i { position: absolute; bottom: -80px; font-style: normal; font-size: 80px; color: rgba(90,46,16,.35); animation: rise 9s linear infinite; }
+.notes i:nth-child(1) { left: 8%; } .notes i:nth-child(2) { left: 22%; animation-delay: -3s; font-size: 60px; }
+.notes i:nth-child(3) { left: 78%; animation-delay: -5s; } .notes i:nth-child(4) { left: 90%; animation-delay: -1.5s; font-size: 64px; }
+.notes i:nth-child(5) { left: 64%; animation-delay: -7s; font-size: 56px; }
+@keyframes rise { from { transform: translateY(0) rotate(-8deg); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-1250px) rotate(8deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .notes i { animation: none; opacity: 0; } .cover button { transition: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i><i>♩</i></div>
+  <div id="sceneLayer" hidden></div><!-- 상황판 현관 안내판 자리. 보관본에서는 첫 화면 단추로 대신해요 -->
+  <div class="cover" id="cover">
+    <span class="tag">2026년 12월 15일 · 4층 강당</span>
+    <h1>현악 4중주 하나그린음악회</h1>
+    <p>그날 상황판에서 했던 음악회 활동을 다시 해 봐요</p>
+    <div class="btns">
+      <button type="button" data-tab="show">📽 음악회 소개</button>
+      <button type="button" data-tab="songs">🎵 연주곡 놀이</button>
+      <button type="button" data-tab="seat">🪑 우리 반 자리</button>
+      <button type="button" data-tab="inst">🎻 악기 친구</button>
+      <button type="button" data-tab="promise">🤝 관람 약속</button>
+    </div>
+    <span class="note">보관본 · 정문 상황판 음악회 안내판(2026-12-15)</span>
+  </div>
+  <div id="modal" class="modal" hidden>
+    <div class="modal-back" data-close></div>
+    <div id="modalBox" class="modal-box" role="dialog" aria-modal="true"></div>
+  </div>
+</div>
+<script>
+// 상황판 config.js 의 concertBoard 항목을 그대로 옮겼어요(2026-12-15 기준).
+window.WEATHER_CONFIG = { concertBoard: {
+  "enabled": true,
+  "id": "hanagreen-20261215",
+  "from": "2026-12-14T00:00",
+  "until": "2026-12-15T14:30",
+  "times": {
+    "arrive": "2026-12-15T09:20",
+    "start": "2026-12-15T09:30",
+    "end": "2026-12-15T10:25",
+    "hallFree": "2026-12-15T13:00"
+  },
+  "title": "현악 4중주 「하나그린음악회」",
+  "subtitle": "현악 4중주",
+  "short": "하나그린음악회",
+  "when": "12월 15일(화) 오전 9:30",
+  "place": "4층 강당",
+  "teacher": [
+    "연주: 오전 9시 30분 ~ 10시 10분(+앵콜)",
+    "학생들은 오전 9시 20분까지 4층 강당에 도착해요",
+    "강당 좌석 배치가 바뀌었어요(전공과 꼭 확인)",
+    "15일 오후 1시까지 강당 사용이 제한돼요"
+  ],
+  "program": [
+    {
+      "theme": "호두까기 인형과 함께",
+      "songs": [
+        "아이네 클라이네 나흐트무지크",
+        "호두까기 인형 행진곡",
+        "작은 별",
+        "사랑의 인사"
+      ]
+    },
+    {
+      "theme": "지브리 이야기와 함께",
+      "songs": [
+        "하울의 움직이는 성",
+        "이웃집 토토로",
+        "마녀 배달부 키키",
+        "벼랑 위의 포뇨"
+      ]
+    },
+    {
+      "theme": "크리스마스와 함께",
+      "songs": [
+        "사계 중 겨울 2악장",
+        "헝가리 무곡 5번",
+        "앵콜 · 크리스마스 메들리"
+      ]
+    }
+  ],
+  "players": [
+    [
+      "violin",
+      "바이올린",
+      "박진형"
+    ],
+    [
+      "violin",
+      "바이올린",
+      "강은실"
+    ],
+    [
+      "viola",
+      "비올라",
+      "안예림"
+    ],
+    [
+      "cello",
+      "첼로",
+      "우아람"
+    ]
+  ],
+  "slides": [
+    {
+      "img": 1,
+      "alt": "하나그린음악회 표지: 현악 4중주 연주자 네 명"
+    },
+    {
+      "players": 1
+    },
+    {
+      "img": 2,
+      "alt": "프로그램 1~4 호두까기 인형과 함께"
+    },
+    {
+      "img": 3,
+      "alt": "프로그램 5~8 지브리 이야기와 함께"
+    },
+    {
+      "img": 4,
+      "alt": "프로그램 9~10 크리스마스와 함께"
+    },
+    {
+      "img": 5,
+      "alt": "앵콜 크리스마스 메들리"
+    }
+  ],
+  "songs": [
+    {
+      "no": 1,
+      "t": 0,
+      "name": "아이네 클라이네 나흐트무지크",
+      "by": "모차르트",
+      "desc": "달빛 아래에서 듣는 경쾌하고 반짝이는 음악",
+      "move": [
+        "✨",
+        "손가락을 반짝반짝 움직여요"
+      ],
+      "mel": "eine",
+      "yt": {
+        "id": "f3u5-MkFY5E",
+        "s": 0,
+        "e": 45,
+        "by": "Ivy String Quartet"
+      }
+    },
+    {
+      "no": 2,
+      "t": 0,
+      "name": "호두까기 인형 행진곡",
+      "by": "차이콥스키",
+      "desc": "씩씩하게 발맞춰 행진하는 음악",
+      "move": [
+        "🥁",
+        "제자리에서 쿵쿵 행진해요"
+      ],
+      "yt": {
+        "id": "KiLM2PhPYyA",
+        "s": 0,
+        "e": 45,
+        "by": "The String Quartet Channel"
+      }
+    },
+    {
+      "no": 3,
+      "t": 0,
+      "name": "작은 별",
+      "by": "모차르트",
+      "desc": "모두가 아는 반짝반짝 작은 별",
+      "move": [
+        "⭐",
+        "두 손으로 반짝반짝 별을 만들어요"
+      ],
+      "mel": "twinkle",
+      "yt": {
+        "id": "TUuDAXVUpqs",
+        "s": 0,
+        "e": 45,
+        "by": "The String Quartet Channel"
+      }
+    },
+    {
+      "no": 4,
+      "t": 0,
+      "name": "사랑의 인사",
+      "by": "엘가",
+      "desc": "사랑하는 마음을 전하는 따뜻한 인사",
+      "move": [
+        "💗",
+        "두 손으로 하트를 만들어 인사해요"
+      ],
+      "yt": {
+        "id": "5HOxE-rW8BM",
+        "s": 0,
+        "e": 45,
+        "by": "Heim Quartet"
+      }
+    },
+    {
+      "no": 5,
+      "t": 1,
+      "name": "하울의 움직이는 성",
+      "by": "히사이시 조",
+      "desc": "마법의 성이 하늘을 걸어가는 이야기",
+      "move": [
+        "🎠",
+        "회전목마처럼 빙글빙글 돌아요"
+      ],
+      "yt": {
+        "id": "f7SS57LFPco",
+        "s": 0,
+        "e": 50,
+        "by": "Joe Hisaishi"
+      }
+    },
+    {
+      "no": 6,
+      "t": 1,
+      "name": "이웃집 토토로",
+      "by": "히사이시 조",
+      "desc": "비 오는 날 숲속에서 만나는 신나는 이야기",
+      "move": [
+        "☂️",
+        "손가락으로 톡톡 빗방울을 만들어요"
+      ],
+      "yt": {
+        "id": "6drBPlMZCE0",
+        "s": 0,
+        "e": 45,
+        "by": "서울 페스타 필하모닉"
+      }
+    },
+    {
+      "no": 7,
+      "t": 1,
+      "name": "마녀 배달부 키키",
+      "by": "히사이시 조",
+      "desc": "빗자루를 타고 하늘을 날아요",
+      "move": [
+        "🧹",
+        "두 팔을 펴고 하늘을 날아요"
+      ],
+      "yt": {
+        "id": "JsGWMNM_Ibk",
+        "s": 0,
+        "e": 50,
+        "by": "히사이시 조 영화음악 콘서트"
+      }
+    },
+    {
+      "no": 8,
+      "t": 1,
+      "name": "벼랑 위의 포뇨",
+      "by": "히사이시 조",
+      "desc": "푸른 바다 친구 포뇨의 신나는 모험",
+      "move": [
+        "🐟",
+        "물고기처럼 손을 살랑살랑 흔들어요"
+      ],
+      "yt": {
+        "id": "mZ2D50V4_ns",
+        "s": 0,
+        "e": 45,
+        "by": "골트하펜 앙상블"
+      }
+    },
+    {
+      "no": 9,
+      "t": 2,
+      "name": "사계 중 겨울 2악장",
+      "by": "비발디",
+      "desc": "난롯가에 앉아 듣는 포근한 겨울 음악",
+      "move": [
+        "🔥",
+        "몸을 꼭 안고 따뜻하게 흔들어요"
+      ],
+      "yt": {
+        "id": "Xm8ErH4vWE4",
+        "s": 0,
+        "e": 45,
+        "by": "Giardino Strings"
+      }
+    },
+    {
+      "no": 10,
+      "t": 2,
+      "name": "헝가리 무곡 5번",
+      "by": "브람스",
+      "desc": "빠르고 신나는 춤곡! 함께 박수를 쳐 볼까요?",
+      "move": [
+        "👏",
+        "음악에 맞춰 짝짝 박수를 쳐요"
+      ],
+      "yt": {
+        "id": "Kt4fmQcdqDM",
+        "s": 0,
+        "e": 45,
+        "by": "Ivy String Quartet"
+      }
+    },
+    {
+      "no": 11,
+      "t": 2,
+      "name": "앵콜 · 크리스마스 메들리",
+      "by": "여러 캐럴",
+      "desc": "익숙한 캐럴을 함께 들어요. 따라 불러도 좋아요!",
+      "move": [
+        "🔔",
+        "징글벨! 몸을 흔들며 따라 불러요"
+      ],
+      "mel": "jingle",
+      "yt": {
+        "id": "ATvjtcRaADA",
+        "s": 0,
+        "e": 45,
+        "by": "The Misc. Strings"
+      }
+    }
+  ],
+  "videos": {
+    "inst": [
+      {
+        "id": "R0BNwDWoLuU",
+        "title": "현악4중주 배우기",
+        "by": "엠키즈",
+        "len": "4분"
+      },
+      {
+        "id": "A-XE7Wx_41k",
+        "title": "오! 소리 탐험대 · 첼로·비올라·더블베이스",
+        "by": "KBS TV유치원",
+        "len": "12분"
+      }
+    ],
+    "promise": [
+      {
+        "id": "t7qHwj2DDH8",
+        "title": "하트가 알려주는 공연관람 에티켓",
+        "by": "예술의전당"
+      },
+      {
+        "id": "qZZgLKX_Xn4",
+        "title": "문화예절 첫 걸음 · 공연관람 에티켓 편",
+        "by": "할리퀸키즈"
+      }
+    ]
+  }
+} };
+// 상황판이 주던 기능 중 이 활동에 필요한 것만 작게 만들어요: 화면 맞추기, 창 열고 닫기.
+(function () {
+  var stage = document.getElementById('stage');
+  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'translate(' + (innerWidth - 1920 * s) / 2 + 'px,' + (innerHeight - 1080 * s) / 2 + 'px) scale(' + s + ')'; }
+  addEventListener('resize', fit); fit();
+  if (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('calm');
+  var modal = document.getElementById('modal'), box = document.getElementById('modalBox');
+  function closeModal() { box.querySelectorAll('iframe').forEach(function (f) { f.src = 'about:blank'; }); box.innerHTML = ''; modal.hidden = true; }
+  modal.querySelector('.modal-back').addEventListener('click', closeModal);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  window.JMBoard = {
+    X: '✕',
+    now: function () { return new Date(); },
+    openModal: function (html, opts) {
+      opts = opts || {};
+      box.className = 'modal-box ' + (opts.cls || '');
+      box.setAttribute('aria-label', opts.label || '');
+      box.style.width = opts.width ? opts.width + 'px' : '';
+      box.innerHTML = html; modal.hidden = false;
+      box.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeModal); });
+    },
+    closeModal: closeModal
+  };
+  document.querySelectorAll('#cover button[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { if (window.JMConcertBoard) JMConcertBoard.open(b.dataset.tab); });
+  });
+})();
+</script>
+<script src="concert-board.js"></script>
+</body>
+</html>
