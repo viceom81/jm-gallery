@@ -48,54 +48,6 @@
                                }
                  },
                  {
-                     "id":  "g-20261208-002",
-                     "title":  "시계 친구 - 바늘·전자시계 익히기",
-                     "desc":  "낮과 밤부터 몇 시 몇 분까지, 시계를 읽고 맞추고 생활에 써요. 시작 전·쉬움·보통·어려움, 활동 40여 가지",
-                     "how":  "처음이면 「시작 자리 길잡이」에서 학생에게 맞는 줄을 고르세요. 「도움」 단추로 많이·조금·혼자를 바꿔요. 알람·화장실·밥 먹기 활동은 「선생님 설정」에서 우리 반 시각으로 바꿀 수 있어요. 설정과 별은 화면을 닫으면 지워져요.",
-                     "author":  "지구별",
-                     "authorShown":  true,
-                     "subjects":  [
-                                      "study"
-                                  ],
-                     "grades":  [
-                                    "전학년"
-                                ],
-                     "level":  [
-                                   "기본교육과정"
-                               ],
-                     "tags":  [
-
-                              ],
-                     "type":  "html",
-                     "kind":  "html",
-                     "repo":  "",
-                     "url":  "",
-                     "file":  "apps/g-20261208-002/app.html.txt",
-                     "thumb":  "",
-                     "bytes":  281327,
-                     "sha256":  "e5c02fefd516083a7a34832c5f510f195f7df604ff5b247bd27861db475f2d13",
-                     "version":  11,
-                     "created":  "2026-12-08",
-                     "updated":  "2026-12-29",
-                     "status":  "published",
-                     "sources":  "",
-                     "checks":  {
-                                    "warn":  [
-
-                                             ],
-                                    "block":  [
-
-                                              ]
-                                },
-                     "school":  "jeongmun",
-                     "license":  "school-free",
-                     "approvedBy":  "지구별 LAB 관리자",
-                     "rules":  {
-                                   "version":  4,
-                                   "hash":  "dc1c407a25fb72f95bcc808cda2268b326d244c86ed27ad2a7c25f219a503555"
-                               }
-                 },
-                 {
                      "id":  "g-20261214-001",
                      "title":  "반짝마을 버튼 로봇",
                      "desc":  "버튼을 눌러 로봇을 움직이는 5단원 3수준 코딩 연습",
