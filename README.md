@@ -60,6 +60,15 @@
 - `author`: 이름 표시를 끈 프로그램은 빈 글자예요(이름이 저장소에 아예 들어가지 않아요).
 - 파일을 받은 뒤 `sha256` 이 다르면 실행하지 않는 것을 권장해요(깨졌거나 바뀐 파일).
 
+## 분류 칸 (`subjects` · `grades`)
+
+2022 개정 특수교육 기본 교육과정의 학교급·교과로 나눠요. 이름표와 근거는 meal-tray 저장소 `docs/alab-levels.md`.
+
+- `grades`: `초` · `중` · `고·전공` · `전학년`. 초등은 학년군을 알면 `초1~2` · `초3~4` · `초5~6` 으로 적어도 돼요.
+- `subjects`(3개까지, 맨 앞이 대표): `korean` 국어 · `math` 수학 · `right_life` 바른 생활 · `wise_life` 슬기로운 생활 · `joyful_life` 즐거운 생활 · `social` 사회 · `science` 과학 · `practical_arts` 실과 · `career` 진로와 직업 · `pe` 체육 · `music` 음악 · `art` 미술 · `informatics` 정보통신활용 · `english` 생활영어 · `health` 보건 · `creative_activities` 창의적 체험활동 · `daily_living` 일상생활 활동 · `study` 기타
+- 업무 자료는 교과 대신 `biz_training` 연수·복무 · `biz_class` 수업 준비 · `biz_school` 학교생활 · `biz_data` 자료·통계 · `biz_docs` 문서·자동화 · `biz_etc` 그 밖의 업무. 정문 에이랩에는 안 보이고 정문 업무 홈의 「업무용」에 나와요.
+- `links.json` 카드는 업무 홈이 읽는 `subject`(대표 교과) · `grade`(글자) 칸도 같이 적어요.
+
 ## 사용법 영상 (선택 칸 `videoUrl` · `videoTitle` · `videoThumb`)
 
 `index.json` 의 작품 칸과 `links.json` 의 바깥 카드 칸 **둘 다** 아래 선택 칸을 가질 수 있어요. 값이 없으면 상황판 에이랩 상세 카드에 영상 박스가 안 보여요.

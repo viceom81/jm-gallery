@@ -12,7 +12,6 @@
                      "author":  "엄지현",
                      "authorShown":  true,
                      "subjects":  [
-                                      "study",
                                       "math"
                                   ],
                      "grades":  [
@@ -55,10 +54,13 @@
                      "author":  "지구별",
                      "authorShown":  true,
                      "subjects":  [
-                                      "study"
+                                      "practical_arts",
+                                      "informatics"
                                   ],
                      "grades":  [
-                                    "전학년"
+                                    "초5~6",
+                                    "중",
+                                    "고·전공"
                                 ],
                      "level":  [
                                    "기본교육과정"
