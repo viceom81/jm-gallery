@@ -10,6 +10,7 @@
 
 | 이름 | 설명 | 누가 고치나요 |
 |---|---|---|
+| `index.html` | 이 저장소 주소(https://viceom81.github.io/jm-gallery/)로 온 사람을 에이랩 전시 화면(https://viceom81.github.io/meal-tray/weather/gallery/)으로 보내는 안내 쪽. 없으면 `index.json` 이 글자로 그대로 보여요 | 손대지 마세요 |
 | `index.json` | 갤러리 목록(카드 정보). 서버가 승인·비공개·삭제 때 자동으로 고쳐요 | 갤러리 서버(Apps Script) |
 | `links.json` · `link-thumbs/` | 「바깥 프로그램」 카드 목록과 그림. 바깥 GitHub Pages 주소(viceom81.github.io)로 열리는 카드예요. 서버(Apps Script)는 관리자가 상황판 「프로그램 고치기」에서 카드를 고치거나 숨기거나 지울 때만 써요 — 손으로 고쳐도 돼요(숨김은 `status: "hidden"`) | 엄지현 선생님·관리자(손으로) |
 | `rules.json` | 「올리기 전 주의사항」과 자동 점검 규칙(공개용 사본). 정본은 서버 시트 「주의사항판」 | 갤러리 서버(관리자가 상황판에서 고치면 저장) |
@@ -28,7 +29,7 @@
 3. 실행할 때 맨 앞에 **CSP** 를 붙여요: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; frame-src 'none'` → 바깥으로 보내기·바깥 불러오기가 브라우저에서 막혀요.
 4. 올리기 때 서버가 같은 규칙으로 **자동 점검**을 다시 하고(바깥 스크립트·바깥 전송·eval·iframe 등은 접수 불가), 관리자가 **미리보기를 보고 승인**해야만 이 저장소에 들어와요.
 5. 문제가 생기면 관리자가 **비공개**(`index.json` 의 `status: "hidden"`)나 **삭제**를 해요. 삭제해도 git 기록에는 남아요. 개인정보가 올라간 경우에는 저장소를 새로 만드는 방법을 써요(선생님과 의논).
-6. 이 저장소에는 **`.html` / `.js` 파일을 직접 두지 않아요.** `.gitignore` 가 `apps/**/*.html`, `apps/**/*.js`, `apps/**/*.svg` 를 막아 두었어요(손으로 올릴 때 실수 방지).
+6. 이 저장소에는 **`.html` / `.js` 파일을 직접 두지 않아요.** (첫 화면 안내 쪽 `index.html` 하나만 예외예요. 코드 없이 주소만 넘겨요.) `.gitignore` 가 `apps/**/*.html`, `apps/**/*.js`, `apps/**/*.svg` 를 막아 두었어요(손으로 올릴 때 실수 방지).
 
 > 확인할 것(처음 한 번): 승인된 파일 주소를 브라우저에서 직접 열어 **글자로만** 보이는지 확인해요(`SETUP_STEPS.md` 5단계).
 
